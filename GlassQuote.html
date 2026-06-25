@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clover Design — Cotización Inteligente</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+  :root {
+    --cd-blue:        #5BC4E5;
+    --cd-blue-dark:   #39B2D5;
+    --cd-blue-deeper: #1E8BAF;
+    --cd-yellow:      #F8C433;
+    --cd-yellow-dark: #E0AE1E;
+    --cd-bg:          #F3F6FA;
+    --cd-text:        #1A2332;
+  }
+  * { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
+  .drop-active { border-color: var(--cd-blue) !important; background: #EBF7FD !important; }
+  .spinner { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fade-in { animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .modal-enter { animation: modalIn .25s ease; }
+  @keyframes modalIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+  .btn-primary { background: var(--cd-blue); color: white; transition: background .15s; }
+  .btn-primary:hover { background: var(--cd-blue-dark); }
+  .btn-primary:disabled { opacity: .4; }
+
+  /* ── DARK MODE ─────────────────────────────────────── */
+  body.dark { --cd-bg:#111827; --cd-text:#E8F0F8; --cd-blue-deeper:#5BC4E5; }
+  body.dark { background:#111827 !important; color:#E8F0F8; }
+  body.dark header { background:#1F2937 !important; border-color:#374151 !important; }
+  body.dark header h1 { color:#E8F0F8 !important; }
+  body.dark header button { color:#9CA3AF !important; border-color:#374151 !important; }
+  body.dark header button:hover { background:#374151 !important; color:#E8F0F8 !important; }
+  body.dark .bg-white { background:#1F2937 !important; }
+  body.dark .bg-slate-50 { background:#111827 !important; }
+  body.dark .bg-slate-100 { background:#1F2937 !important; }
+  body.dark [style*="background:#F7F9FB"] { background:#111827 !important; }
+  body.dark [style*="background:#F3F6FA"], body.dark [style*="background:var(--cd-bg)"] { background:#111827 !important; }
+  body.dark .text-slate-800 { color:#E5E7EB !important; }
+  body.dark .text-slate-700 { color:#D1D5DB !important; }
+  body.dark .text-slate-600 { color:#9CA3AF !important; }
+  body.dark .text-slate-500 { color:#6B7280 !important; }
+  body.dark .text-slate-400 { color:#4B5563 !important; }
+  body.dark .border-slate-200 { border-color:#374151 !important; }
+  body.dark .border-slate-100 { border-color:#2D3748 !important; }
+  body.dark .border-slate-300 { border-color:#4B5563 !important; }
+  body.dark input, body.dark textarea, body.dark select {
+    background:#111827 !important; color:#E5E7EB !important; border-color:#374151 !important;
+  }
+  body.dark input::placeholder, body.dark textarea::placeholder { color:#4B5563 !important; }
+  body.dark .shadow-2xl { box-shadow:0 25px 50px -12px rgba(0,0,0,.6) !important; }
+  body.dark .shadow-sm  { box-shadow:0 1px 3px rgba(0,0,0,.4) !important; }
+  body.dark .shadow-md  { box-shadow:0 4px 6px rgba(0,0,0,.4) !important; }
+  body.dark .hover\:bg-slate-50:hover { background:#374151 !important; }
+  body.dark .hover\:bg-slate-100:hover { background:#374151 !important; }
+  body.dark .bg-slate-800 { background:#0F172A !important; }
+  body.dark .bg-yellow-50  { background:#2D2A1A !important; }
+  body.dark .border-yellow-200 { border-color:#5C4A10 !important; }
+  body.dark .text-yellow-800 { color:#FDE68A !important; }
+  body.dark .text-yellow-700 { color:#FCD34D !important; }
+  body.dark .bg-red-50   { background:#2D1A1A !important; }
+  body.dark .border-red-200 { border-color:#7F1D1D !important; }
+  body.dark .text-red-700  { color:#FCA5A5 !important; }
+  body.dark [id="chat-messages"] { background:#0F172A !important; }
+
+  @media print {
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen" style="background:var(--cd-bg);color:var(--cd-text)">
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════ -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- Logo Clover Design -->
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1"  y="1"  width="15" height="15" rx="4"   fill="#F8C433"/>
+        <rect x="20" y="1"  width="15" height="15" rx="4"   fill="white" stroke="#5BC4E5" stroke-width="2.5"/>
+        <rect x="1"  y="20" width="15" height="15" rx="4"   fill="white" stroke="#5BC4E5" stroke-width="2.5"/>
+        <rect x="20" y="20" width="15" height="15" rx="4"   fill="white" stroke="#5BC4E5" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <h1 class="font-bold text-lg leading-none" style="color:var(--cd-text)">Clover Design</h1>
+        <p class="text-xs" style="color:var(--cd-blue)">Cotización inteligente con IA</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div id="zoho-badge" onclick="syncZohoItems()" title="Click para sincronizar"
+        class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs cursor-pointer transition-colors bg-slate-100 text-slate-400">
+        <span id="zoho-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <span id="zoho-label">Zoho: conectando...</span>
+      </div>
+      <button onclick="toggleDark()" id="dark-btn" title="Modo oscuro"
+        class="p-2 rounded-lg hover:bg-slate-100 transition-colors border border-slate-200 text-slate-500">
+        <svg id="dark-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg id="dark-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+      </button>
+      <button onclick="showApiConfig()"
+        class="flex items-center gap-2 text-slate-600 hover:text-slate-900 text-sm px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors border border-slate-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span id="api-status-label">Configurar API</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ TABS ════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto px-4 pt-6">
+  <div class="inline-flex gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+    <button id="tab-btn-cotizador" onclick="switchTab('cotizador')"
+      class="px-5 py-2 rounded-lg text-sm font-semibold transition-all">Cotizador</button>
+    <button id="tab-btn-proyectos" onclick="switchTab('proyectos')"
+      class="px-5 py-2 rounded-lg text-sm font-semibold transition-all">Proyectos</button>
+  </div>
+</div>
+
+<!-- ══ MAIN: COTIZADOR ═════════════════════════════════════════════ -->
+<main id="tab-cotizador" class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- HERO -->
+  <div id="hero" class="py-4 mb-6">
+    <h2 class="text-2xl font-semibold" style="color:var(--cd-text)">Cotizaciones <span style="color:var(--cd-blue)">Clover Design</span></h2>
+  </div>
+
+  <!-- GRID: izquierda=plano+resultados, derecha=chat -->
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_390px] gap-6 items-start">
+
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="space-y-6 min-w-0">
+
+      <!-- UPLOAD CARD -->
+      <div class="bg-white rounded-2xl shadow-2xl p-6">
+        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5" style="color:var(--cd-blue)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          Sube tu plano
+        </h3>
+        <div id="drop-zone"
+          class="border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center cursor-pointer transition-all hover:bg-[#EBF7FD]" style="transition:.15s" onmouseenter="this.style.borderColor='var(--cd-blue)'" onmouseleave="this.style.borderColor=''"
+          onclick="document.getElementById('file-input').click()"
+          ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <input type="file" id="file-input" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple onchange="handleFileSelect(event)">
+
+          <div id="drop-idle">
+            <div class="flex justify-center gap-3 text-slate-400 mb-4">
+              <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <svg class="w-10 h-10" style="color:var(--cd-blue)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <p class="font-semibold text-lg text-slate-700">Arrastra tus planos aquí</p>
+            <p class="text-sm text-slate-500 mt-1">PDF, JPG, PNG — hasta 20MB — puedes subir varios a la vez</p>
+            <button class="mt-4 text-white text-sm font-medium px-5 py-2 rounded-xl btn-primary">Seleccionar archivos</button>
+          </div>
+
+          <div id="drop-loading" class="hidden">
+            <svg class="w-12 h-12 mx-auto spinner" style="color:var(--cd-blue)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <p id="loading-label" class="font-semibold text-lg mt-3" style="color:var(--cd-blue-deeper)">Analizando plano con Claude Vision...</p>
+            <p id="loading-sublabel" class="text-sm text-slate-500 mt-1">Detectando piezas de vidrio y medidas</p>
+            <div id="loading-progress" class="hidden mt-3 flex gap-1.5 justify-center"></div>
+          </div>
+
+          <div id="drop-preview" class="hidden">
+            <img id="preview-img" class="max-h-40 mx-auto rounded-lg shadow object-contain mb-3">
+            <p id="preview-name" class="text-sm text-slate-500"></p>
+            <p class="text-xs mt-1" style="color:var(--cd-blue)">Arrastra otro archivo para reemplazar</p>
+          </div>
+        </div>
+        <div id="upload-error" class="hidden mt-3 flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-3 text-red-700">
+          <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p id="upload-error-text" class="text-sm"></p>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="results-section" class="hidden fade-in space-y-6">
+        <div id="stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+
+        <div id="warnings-box" class="hidden bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+          <p class="font-semibold text-yellow-800 text-sm mb-2">Advertencias del análisis</p>
+          <ul id="warnings-list" class="list-disc list-inside text-sm text-yellow-700 space-y-0.5"></ul>
+        </div>
+
+        <!-- Items table -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+              Items detectados
+              <span id="notes-label" class="text-xs text-slate-400 font-normal"></span>
+            </h3>
+            <div id="match-status" class="text-sm text-slate-500"></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wide" style="background:var(--cd-text);color:#E8EFF6">
+                  <th class="px-3 py-3 font-medium w-6">#</th>
+                  <th class="px-3 py-3 font-medium">Tipo</th>
+                  <th class="px-3 py-3 font-medium">Descripción / Medidas</th>
+                  <th class="px-3 py-3 font-medium text-center">m²</th>
+                  <th class="px-3 py-3 font-medium min-w-[220px]">Producto Zoho</th>
+                  <th class="px-3 py-3 font-medium text-right">P/m²</th>
+                  <th class="px-3 py-3 font-medium text-right">Total</th>
+                  <th class="px-3 py-3 font-medium text-center">IA</th>
+                </tr>
+              </thead>
+              <tbody id="items-body"></tbody>
+              <tfoot>
+                <tr class="border-t-2 text-white" style="background:var(--cd-text)">
+                  <td colspan="6" class="px-4 py-3 font-semibold text-right text-sm uppercase tracking-wide">Subtotal</td>
+                  <td id="subtotal-cell" class="px-4 py-3 text-right font-bold font-mono text-lg"></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-end">
+          <button onclick="openQuoteDialog(false)"
+            class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 text-slate-600 bg-white px-6 py-3 font-medium hover:bg-slate-50 transition-all text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Solo imprimir PDF
+          </button>
+          <button onclick="openQuoteDialog(true)" id="zoho-quote-btn"
+            class="flex items-center justify-center gap-2 rounded-xl text-white px-8 py-3 font-semibold text-sm shadow-md transition-all btn-primary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Crear borrador en Zoho Books
+          </button>
+        </div>
+      </div>
+
+    </div><!-- fin columna izquierda -->
+
+    <!-- COLUMNA DERECHA: CHAT -->
+    <div class="lg:sticky lg:top-20">
+      <div class="bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" style="height:580px">
+        <!-- Cabecera chat -->
+        <div class="px-5 py-4 border-b flex items-center gap-3 shrink-0" style="background:var(--cd-text);border-color:rgba(255,255,255,.08)">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:var(--cd-blue)">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </div>
+          <div>
+            <p class="font-semibold text-white text-sm">Asistente Clover Design</p>
+            <p class="text-xs text-slate-400">Asistente de cotización</p>
+          </div>
+        </div>
+        <!-- Mensajes -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3" style="background:#F7F9FB"></div>
+        <!-- Input -->
+        <div class="border-t border-slate-200 p-3 bg-white shrink-0">
+          <div id="chat-plan-indicator" class="hidden mb-2 flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg" style="background:#EBF7FD;color:var(--cd-blue-deeper)">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            <span id="chat-plan-indicator-text" class="flex-1 truncate">Plano cargado — agrégale comentarios</span>
+          </div>
+          <div class="flex gap-2 items-end">
+            <textarea id="chat-input" rows="1"
+              placeholder="Sube un plano y agrega un comentario, o describe piezas..."
+              class="flex-1 resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none max-h-32"
+              style="focus:ring-color:var(--cd-blue)"
+              onkeydown="handleChatKey(event)" oninput="autoResizeChat(this)"></textarea>
+            <button onclick="sendChat()" id="chat-send-btn"
+              class="btn-primary disabled:opacity-40 p-2.5 rounded-xl shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div><!-- fin columna derecha -->
+
+  </div><!-- fin grid -->
+</main>
+
+<!-- ══ MAIN: PROYECTOS ═════════════════════════════════════════════ -->
+<main id="tab-proyectos" class="hidden max-w-7xl mx-auto px-4 py-8">
+
+  <!-- ── VISTA LISTA ─────────────────────────────────────── -->
+  <div id="projects-list-view">
+    <div class="flex items-center justify-between mb-6 gap-3 flex-wrap">
+      <div>
+        <h2 class="text-2xl font-semibold" style="color:var(--cd-text)">Proyectos</h2>
+        <p class="text-sm text-slate-500 mt-1">Toca un proyecto para ver sus pasos y productos.</p>
+      </div>
+      <button onclick="openProjectDialog()" class="flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-xl btn-primary shadow-md">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Nuevo proyecto
+      </button>
+    </div>
+
+    <!-- Empty state -->
+    <div id="projects-empty" class="bg-white rounded-2xl shadow-2xl p-12 text-center">
+      <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+      <p class="font-semibold text-slate-700">Aún no tienes proyectos</p>
+      <p class="text-sm text-slate-500 mt-1">Crea tu primer proyecto para empezar a darle seguimiento.</p>
+    </div>
+
+    <!-- Lista de proyectos (filas) -->
+    <div id="projects-list" class="bg-white rounded-2xl shadow-2xl overflow-hidden divide-y divide-slate-100"></div>
+  </div>
+
+  <!-- ── VISTA DETALLE ───────────────────────────────────── -->
+  <div id="project-detail-view" class="hidden"></div>
+</main>
+
+<!-- ══ MODAL: NUEVO PROYECTO ═══════════════════════════════════════ -->
+<div id="project-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between p-6 border-b border-slate-100">
+      <h2 class="text-lg font-bold text-slate-800">Nuevo proyecto</h2>
+      <button onclick="closeProjectDialog()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div class="rounded-xl p-3 border" style="background:#EBF7FD;border-color:#B8E8F5">
+        <label class="block text-sm font-medium mb-1" style="color:var(--cd-blue-deeper)">Número de factura <span class="font-normal opacity-70">(opcional)</span></label>
+        <div class="flex gap-2">
+          <input type="text" id="p-quote" placeholder="FAC-1001" autocomplete="off"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();loadFromQuote();}"
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+          <button onclick="loadFromQuote()" class="shrink-0 text-white text-sm font-medium px-4 rounded-xl btn-primary">Cargar</button>
+        </div>
+        <p class="text-xs mt-1.5" style="color:var(--cd-blue-deeper)">Autocompleta nombre, cliente y productos desde una factura guardada.</p>
+        <div class="mt-2">
+          <label class="block text-xs font-medium mb-1" style="color:var(--cd-blue-deeper)">Apartamento <span class="font-normal opacity-70">(opcional)</span></label>
+          <input type="text" id="p-apartment" placeholder="20b" autocomplete="off"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+          <p class="text-xs mt-1" style="color:var(--cd-blue-deeper)">Si lo escribes, se incluye en el nombre de la carpeta.</p>
+        </div>
+        <div id="p-quote-result" class="hidden mt-2 text-xs"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del proyecto *</label>
+        <input type="text" id="p-name" placeholder="Remodelación Baño Principal"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Cliente <span class="text-slate-400 font-normal">(opcional)</span></label>
+        <input type="text" id="p-client" placeholder="Juan Pérez"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Ubicación <span class="text-slate-400 font-normal">(opcional)</span></label>
+        <input type="text" id="p-location" placeholder="Península - Santa María"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+        <p class="text-xs text-slate-400 mt-1">Se crea una carpeta en iCloud (Por ejecutar del mes actual) con el nombre <strong>número-nombre-ubicación</strong>.</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Notas <span class="text-slate-400 font-normal">(opcional)</span></label>
+        <textarea id="p-notes" rows="2" placeholder="Dirección, detalles, etc."
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300 resize-none"></textarea>
+      </div>
+      <p class="text-xs text-slate-400">Se crearán los pasos por defecto. Podrás editarlos, agregar o quitar pasos en cada proyecto.</p>
+      <button onclick="saveProject()" class="w-full text-white font-semibold py-3 rounded-xl btn-primary">Crear proyecto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: API CONFIG ════════════════════════════════════════════ -->
+<div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter">
+    <div class="flex items-center justify-between p-6 border-b border-slate-100">
+      <h2 class="text-lg font-bold text-slate-800">Configuración</h2>
+      <button onclick="closeApiConfig()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Anthropic API Key *</label>
+        <input type="password" id="api-key-input" placeholder="sk-ant-api03-..."
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+        <p class="text-xs text-slate-400 mt-1">Obtén tu key en <a href="https://console.anthropic.com/" target="_blank" class="underline" style="color:var(--cd-blue)">console.anthropic.com</a></p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Nombre de tu empresa</label>
+        <input type="text" id="company-name-input" placeholder="Vidrios del Pacífico S.A."
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono / Email empresa</label>
+        <input type="text" id="company-contact-input" placeholder="+507 6000-0000 | empresa@email.com"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">% ITBMS / IVA</label>
+        <input type="number" id="tax-rate-input" value="7" min="0" max="30" step="0.1"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+      </div>
+      <div class="rounded-xl p-3 border" style="background:#EBF7FD;border-color:#B8E8F5">
+        <p class="text-sm font-medium mb-1" style="color:var(--cd-blue-deeper)">Proxy Zoho</p>
+        <p class="text-xs" style="color:var(--cd-blue-deeper)">Para conectar Zoho Books, abre <strong>zoho_proxy.py</strong>, llena tus credenciales y ejecútalo con: <code class="px-1 rounded" style="background:#C8EEF8">python zoho_proxy.py</code></p>
+      </div>
+      <button onclick="saveConfig()" class="w-full text-white font-semibold py-3 rounded-xl btn-primary">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: QUOTE ════════════════════════════════════════════════ -->
+<div id="quote-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto modal-enter">
+    <div class="flex items-center justify-between p-6 border-b border-slate-100">
+      <div>
+        <h2 id="quote-modal-title" class="text-xl font-bold text-slate-800">Generar Cotización</h2>
+        <p id="quote-modal-sub" class="text-sm text-slate-500 mt-0.5"></p>
+      </div>
+      <button onclick="closeQuoteDialog()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+
+    <!-- Success state -->
+    <div id="quote-success" class="hidden p-8 text-center space-y-5">
+      <!-- icon: green checkmark for Zoho, yellow clock for queued -->
+      <svg id="s-icon-ok" class="w-16 h-16 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <svg id="s-icon-queue" class="hidden w-16 h-16 text-yellow-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div>
+        <h3 id="s-title" class="text-xl font-bold text-slate-800">¡Borrador creado en Zoho!</h3>
+        <p id="s-subtitle" class="text-slate-500 text-sm mt-1">Listo para revisar y enviar al cliente</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4 text-left space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">Número</span><span id="s-number" class="font-semibold"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Total</span><span id="s-total" class="font-bold" style="color:var(--cd-blue-deeper)"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Estado</span><span id="s-status-badge" class="inline-block rounded-full bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 font-medium">Borrador</span></div>
+      </div>
+      <a id="s-zoho-url" href="#" target="_blank" rel="noreferrer"
+        class="flex items-center justify-center gap-2 w-full rounded-xl text-white py-3 font-semibold btn-primary transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        Abrir en Zoho Books
+      </a>
+      <button onclick="closeQuoteDialog()" class="w-full text-sm text-slate-400 hover:text-slate-600">Cerrar</button>
+    </div>
+
+    <!-- Form state -->
+    <div id="quote-form" class="p-6 space-y-4">
+      <div class="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2 bg-slate-100 border-b border-slate-200">
+          <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Resumen</p>
+        </div>
+        <div class="p-4 space-y-1 text-sm" id="quote-summary"></div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-sm font-medium text-slate-700">Cliente Zoho *</label>
+            <a href="https://books.zoho.com/app/732047925#/contacts/new" target="_blank" rel="noreferrer"
+              class="text-xs flex items-center gap-1 hover:opacity-70" style="color:var(--cd-blue)">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Crear nuevo en Zoho
+            </a>
+          </div>
+          <div class="relative">
+            <input type="text" id="q-customer-search" placeholder="Buscar cliente existente..."
+              autocomplete="off"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+            <div id="q-customer-dropdown" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto"></div>
+          </div>
+          <input type="hidden" id="q-customer" value="">
+          <p id="q-customer-selected" class="hidden mt-1 text-xs text-green-600 font-medium"></p>
+          <p class="text-xs text-slate-400 mt-1">Si el cliente no existe, créalo en Zoho y vuelve a buscarlo aquí.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del proyecto *</label>
+          <input type="text" id="q-project" placeholder="Remodelación Baño Principal"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Notas <span class="text-slate-400 font-normal">(opcional)</span></label>
+          <textarea id="q-notes" rows="2" placeholder="Condiciones especiales, dirección, etc."
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300 resize-none"></textarea>
+        </div>
+      </div>
+
+      <div id="quote-error" class="hidden rounded-lg bg-red-50 border border-red-200 p-3 text-red-700 text-sm"></div>
+
+      <button id="quote-submit-btn" onclick="submitQuote()"
+        class="w-full text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 btn-primary">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span id="submit-label">Generar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRINT AREA ══════════════════════════════════════════════════ -->
+<div id="print-area" style="display:none;"></div>
+
+<!-- ══ SCRIPTS ════════════════════════════════════════════════════ -->
+<script type="module">
+const PROXY = "http://localhost:8082";
+
+// ── API Key de Anthropic precargada (versión portable) ──────────
+// Se siembra automáticamente solo si este navegador aún no tiene una,
+// para que la app funcione sin configurar nada en una computadora nueva.
+const PRELOADED_API_KEY = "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";
+try {
+  if (PRELOADED_API_KEY && !localStorage.getItem('gq_api_key')) {
+    localStorage.setItem('gq_api_key', PRELOADED_API_KEY);
+  }
+} catch (e) {}
+
+// ── STATE ──────────────────────────────────────────────────────
+let quoteItems   = [];      // [{...detected, unit_price, total_price, zoho_item}]
+let zohoItems    = [];      // all items from Zoho
+let zohoOk       = false;
+let quoteMode    = false;   // true = create in Zoho, false = print only
+let quoteCounter = parseInt(localStorage.getItem('gq_counter') || '1000');
+let lastPlans    = [];      // [{base64, mediaType, name}] — imágenes para el chat (no se persiste)
+
+// ── CONFIG ─────────────────────────────────────────────────────
+function loadConfig() {
+  document.getElementById('api-key-input').value         = localStorage.getItem('gq_api_key') || '';
+  document.getElementById('company-name-input').value    = localStorage.getItem('gq_company') || '';
+  document.getElementById('company-contact-input').value = localStorage.getItem('gq_contact_info') || '';
+  document.getElementById('tax-rate-input').value        = localStorage.getItem('gq_tax') || '7';
+  updateApiLabel();
+}
+function updateApiLabel() {
+  const key = localStorage.getItem('gq_api_key');
+  document.getElementById('api-status-label').textContent = key ? 'API configurada' : 'Configurar API';
+}
+window.showApiConfig = () => { loadConfig(); document.getElementById('api-modal').classList.remove('hidden'); };
+window.closeApiConfig = () => document.getElementById('api-modal').classList.add('hidden');
+window.saveConfig = () => {
+  localStorage.setItem('gq_api_key',      document.getElementById('api-key-input').value.trim());
+  localStorage.setItem('gq_company',      document.getElementById('company-name-input').value.trim());
+  localStorage.setItem('gq_contact_info', document.getElementById('company-contact-input').value.trim());
+  localStorage.setItem('gq_tax',          document.getElementById('tax-rate-input').value);
+  updateApiLabel();
+  closeApiConfig();
+};
+updateApiLabel();
+
+// ── ZOHO CONNECTION ─────────────────────────────────────────────
+async function checkZoho() {
+  const badge = document.getElementById('zoho-badge');
+  badge.classList.remove('hidden');
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const r = await fetch(`${PROXY}/health`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error();
+    zohoOk = true;
+    setZohoBadge(true, 'Zoho conectado');
+    await syncZohoItems();
+  } catch {
+    zohoOk = false;
+    setZohoBadge(false, 'Zoho: proxy inactivo');
+  }
+}
+
+function setZohoBadge(ok, label) {
+  const dot   = document.getElementById('zoho-dot');
+  const lbl   = document.getElementById('zoho-label');
+  const badge = document.getElementById('zoho-badge');
+  dot.className   = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-red-400'}`;
+  lbl.textContent = label;
+  if (ok) {
+    badge.setAttribute('style','background:#EBF7FD;color:var(--cd-blue-deeper)');
+    badge.className = 'hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs cursor-pointer transition-colors';
+  } else {
+    badge.removeAttribute('style');
+    badge.className = 'hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs cursor-pointer transition-colors bg-red-50 text-red-500';
+  }
+}
+
+window.syncZohoItems = async () => {
+  if (!zohoOk) { checkZoho(); return; }
+  setZohoBadge(true, 'Sincronizando...');
+  try {
+    const r = await fetch(`${PROXY}/items`);
+    const data = await r.json();
+    zohoItems = data.items || [];
+    resetBaseIndex();  // force rebuild on next match
+    setZohoBadge(true, `${zohoItems.length} productos Zoho`);
+    if (quoteItems.length) autoMatch();
+  } catch {
+    setZohoBadge(false, 'Error al cargar items');
+  }
+};
+
+checkZoho();
+
+// ── DRAG & DROP ─────────────────────────────────────────────────
+window.handleDragOver  = e => { e.preventDefault(); document.getElementById('drop-zone').classList.add('drop-active'); };
+window.handleDragLeave = () => document.getElementById('drop-zone').classList.remove('drop-active');
+window.handleDrop = e => { e.preventDefault(); document.getElementById('drop-zone').classList.remove('drop-active'); processFiles(e.dataTransfer.files); };
+window.handleFileSelect = e => { processFiles(e.target.files); e.target.value = ''; };
+
+// ── FILE PROCESSING ─────────────────────────────────────────────
+async function processFiles(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  const files = Array.from(fileList);
+  const apiKey = localStorage.getItem('gq_api_key');
+  if (!apiKey) { showError('Primero configura tu Anthropic API Key usando el botón superior.'); return; }
+
+  hideError();
+  const allItems = [];
+  let lastResult = null;
+  const total = files.length;
+
+  // Render progress dots
+  const prog = document.getElementById('loading-progress');
+  if (total > 1) {
+    prog.classList.remove('hidden');
+    prog.innerHTML = files.map((_,i) =>
+      `<span id="prog-dot-${i}" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition-colors"></span>`
+    ).join('');
+  } else {
+    prog.classList.add('hidden');
+  }
+
+  for (let i = 0; i < total; i++) {
+    const file = files[i];
+    const mainLabel = total > 1
+      ? `Analizando plano ${i + 1} de ${total}...`
+      : 'Analizando plano con Claude Vision...';
+    showLoading(mainLabel);
+    document.getElementById('loading-sublabel').textContent = file.name;
+
+    if (total > 1) {
+      // mark current dot blue, done dots green
+      files.forEach((_, j) => {
+        const dot = document.getElementById(`prog-dot-${j}`);
+        if (!dot) return;
+        dot.className = 'w-2.5 h-2.5 rounded-full transition-colors ' +
+          (j < i ? 'bg-green-400' : j === i ? 'bg-sky-400' : 'bg-slate-300');
+      });
+    }
+
+    try {
+      let base64, mediaType;
+      if (file.type === 'application/pdf') {
+        ({ base64, mediaType } = await pdfToImage(file));
+      } else {
+        ({ base64, mediaType } = await imgToBase64(file));
+      }
+      // Reset planos en la primera iteración para reemplazar el set anterior
+      if (i === 0) lastPlans = [];
+      lastPlans.push({ base64, mediaType, name: file.name });
+      if (typeof updateChatPlanIndicator === 'function') updateChatPlanIndicator();
+      setLoadingLabel(total > 1 ? `Detectando piezas (${i + 1}/${total})...` : 'Detectando piezas de vidrio...');
+      document.getElementById('loading-sublabel').textContent = file.name;
+      const result = await callClaude(base64, mediaType, apiKey);
+      allItems.push(...result.items);
+      lastResult = result;
+
+      // mark done
+      if (total > 1) {
+        const dot = document.getElementById(`prog-dot-${i}`);
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full transition-colors bg-green-400';
+      }
+    } catch(err) {
+      showIdle();
+      showError(`Error en "${file.name}": ${err.message || 'Error al analizar el plano.'}`);
+      console.error(err);
+      return;
+    }
+  }
+
+  // Show preview name
+  const previewName = total > 1 ? `${total} planos analizados` : files[0].name;
+  document.getElementById('drop-loading').classList.add('hidden');
+  document.getElementById('drop-idle').classList.add('hidden');
+  document.getElementById('drop-preview').classList.remove('hidden');
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('preview-name').textContent = previewName;
+
+  const DEFAULTS = { espejo:170, cabina:300, cerramiento:250, puerta:400, ventana:375, templado:110, fijo:95, division:320, led:150, baranda:200, otro:90 };
+  quoteItems = allItems.map(item => ({
+    ...item,
+    zoho_item: null,
+    unit_price: DEFAULTS[item.tipo] || 90,
+    total_price: 0,
+  }));
+  quoteItems.forEach(q => { q.total_price = r2(q.unit_price * q.m2 * (q.cantidad||1)); });
+  if (zohoOk && zohoItems.length) autoMatch();
+
+  const merged = {
+    ...lastResult,
+    notas_generales: total > 1
+      ? `${total} planos analizados — ${quoteItems.length} items detectados`
+      : lastResult?.notas_generales,
+    advertencias: lastResult?.advertencias || [],
+  };
+  renderResults(merged);
+}
+
+// ── AUTO-MATCH ──────────────────────────────────────────────────
+// ── VERSION PATTERNS — aprendido de 1000 cotizaciones reales (392 con detalle) ──
+// Mapa: nombre_base → { version_str: {m2: avg_m2_real, rate: avg_$_por_m²} }
+// Versiones soportadas: enteros (1-11), decimales (2.0, 2.5, 3.5),
+//   zero-padded (04, 05...11), y especiales ("retiro por taller", "instalado")
+const VERSION_PATTERNS = {
+  "Baranda con base T vidrio claro 12mm": { "3":{m2:5.75,rate:364.0}, "4":{m2:37.9,rate:319.15} },
+  "Baranda con pines vidrio claro 12mm": { "4":{m2:15.9333,rate:328.33} },
+  "Baranda de botones vidrio claro 12mm - inclinada": { "4":{m2:9.2167,rate:406.67} },
+  "Cabina de ducha con paño fijo": { "1":{m2:2.075,rate:368.19}, "2":{m2:2.5,rate:258.88}, "3":{m2:2.9667,rate:230.0}, "4":{m2:2.15,rate:211.5} },
+  "Cabina de ducha con puerta abatible de cabezal y paño fijo": { "3":{m2:5.568,rate:344.55} },
+  "Cabina de ducha con puerta abatible y paño fijo": { "2.0":{m2:2.0375,rate:354.09}, "2.5":{m2:2.55,rate:349.69}, "3.0":{m2:3.5,rate:272.36}, "3.5":{m2:3.714,rate:252.86} },
+  "Cabina de ducha con puerta corrediza y paño fijo": { "3.0":{m2:3.5667,rate:302.33}, "3.5":{m2:3.55,rate:264.0} },
+  "Cabina de inodoro con puerta abatible de cabezal": { "2":{m2:2.05,rate:396.5} },
+  "Cabina de inodoro con puerta abatible de cabezal y paño fijo": { "3":{m2:5.2667,rate:335.67} },
+  "Cerramiento con 2 puertas corredizas y 2 paños fijos con perfileria tipo Europa": { "4":{m2:10.35,rate:296.84} },
+  "Cerramiento con paños fijos": { "1":{m2:1.5357,rate:326.48}, "2":{m2:2.76,rate:254.61}, "3":{m2:3.78,rate:242.4}, "4":{m2:7.075,rate:221.07} },
+  "Cerramiento con puerta abatible y paño fijo": { "04":{m2:4.0,rate:300.03}, "05":{m2:6.25,rate:286.5}, "06":{m2:7.6,rate:253.17}, "07":{m2:14.0962,rate:249.78} },
+  "Cerramiento con puerta corrediza rodachines y paño fijo": { "6":{m2:6.72,rate:251.8} },
+  "Cerramiento con puerta corrediza techslide doble y paños fijos": { "08":{m2:7.4,rate:372.71}, "09":{m2:9.4,rate:365.19}, "10":{m2:10.5,rate:354.09}, "11":{m2:11.505,rate:396.82} },
+  "Cerramiento con puerta corrediza techslide y paño fijo": { "4":{m2:4.2687,rate:417.62}, "5":{m2:7.6,rate:349.0}, "6":{m2:6.4,rate:339.0}, "7":{m2:21.0,rate:346.63} },
+  "Espejo bronce 6mm": { "retiro por taller":{m2:1.8333,rate:56.71} },
+  "Espejo bronce con diseño biselado": { "2":{m2:2.3,rate:254.19}, "3":{m2:3.7,rate:219.0}, "4":{m2:7.35,rate:198.69} },
+  "Espejo bronce con diseño pulido": { "1":{m2:1.05,rate:254.19}, "2":{m2:2.2,rate:199.71}, "3":{m2:4.25,rate:192.69}, "4":{m2:4.4333,rate:164.2} },
+  "Espejo bronce pulido": { "0":{m2:0.65,rate:208.05}, "1":{m2:1.4,rate:179.63}, "2":{m2:2.1477,rate:172.79}, "3":{m2:5.4429,rate:170.85}, "4":{m2:6.44,rate:155.85} },
+  "Espejo bronce redondo": { "1":{m2:2.325,rate:242.8} },
+  "Espejo claro 6mm": { "retiro por taller":{m2:4.0964,rate:43.45} },
+  "Espejo claro biselado": { "1":{m2:1.6,rate:209.0}, "2":{m2:2.4,rate:179.0}, "3":{m2:2.6154,rate:163.56} },
+  "Espejo claro con diseño biselado": { "2":{m2:2.7,rate:220.89}, "3":{m2:4.2,rate:189.0}, "4":{m2:7.2,rate:176.49} },
+  "Espejo claro con diseño pulido": { "1":{m2:1.625,rate:249.16}, "2":{m2:1.72,rate:211.36}, "3":{m2:6.9125,rate:174.93}, "4":{m2:6.4143,rate:161.98} },
+  "Espejo claro con forma orgánica": { "0":{m2:1.3,rate:245.79}, "1":{m2:1.5333,rate:231.99} },
+  "Espejo claro con semicirculo inferior": { "1":{m2:1.4,rate:262.0} },
+  "Espejo claro con semicirculo superior": { "1":{m2:1.6929,rate:209.18} },
+  "Espejo claro con semicirculo superior e inferior": { "1":{m2:1.45,rate:223.63} },
+  "Espejo claro con semicírculo superior": { "0":{m2:0.85,rate:309.69} },
+  "Espejo claro pulido": { "0":{m2:0.6333,rate:231.99}, "1":{m2:1.5385,rate:204.59}, "2":{m2:2.1297,rate:168.82}, "3":{m2:3.1643,rate:148.77}, "4":{m2:6.8114,rate:138.95} },
+  "Espejo claro pulido con luz directa": { "0":{m2:1.9,rate:498.39}, "1":{m2:3.0433,rate:336.62} },
+  "Espejo claro redondo": { "0":{m2:0.9,rate:284.24}, "1":{m2:1.5167,rate:233.16} },
+  "Espejo gris 6mm": { "retiro por taller":{m2:1.48,rate:57.52} },
+  "Espejo gris con diseño biselado": { "3":{m2:1.8333,rate:220.89} },
+  "Espejo gris con diseño pulido": { "2":{m2:1.9,rate:220.89}, "3":{m2:4.9,rate:189.67}, "4":{m2:4.3,rate:176.49} },
+  "Espejo gris pulido": { "0":{m2:2.74,rate:205.67}, "1":{m2:1.7,rate:231.99}, "2":{m2:2.9429,rate:172.32}, "3":{m2:2.825,rate:176.49}, "4":{m2:20.9667,rate:147.0} },
+  "Puerta abatible con bisagra hidráulica": { "2.0":{m2:2.15,rate:394.85}, "2.5":{m2:2.6,rate:354.09}, "3":{m2:2.6,rate:323.3} },
+  "Puerta abatible con perfileria Europa": { "2":{m2:4.76,rate:414.43} },
+  "Puerta corrediza TechSlide": { "2.0":{m2:2.2286,rate:607.71}, "3":{m2:5.5375,rate:466.75} },
+  "Puerta corrediza TechSlide jumbo": { "4":{m2:4.4875,rate:543.42} },
+  "Puerta corrediza TechSlide jumbo doble": { "4":{m2:7.9333,rate:527.59} },
+  "Puerta corrediza techslide doble": { "4":{m2:3.3125,rate:553.89}, "5":{m2:3.6,rate:479.0} },
+  "Puerta de aluminio con vidrio para mobiliario": { "0":{m2:3.3058,rate:249.72}, "0.5":{m2:2.9167,rate:305.2}, "1":{m2:2.5256,rate:377.32} },
+  "Puerta de aluminio y vidrio para mobiliario - Retiro por taller": { "0":{m2:3.8333,rate:177.96}, "0.5":{m2:2.7143,rate:236.2}, "1":{m2:2.5,rate:298.56} },
+  "Revestimiento de vidrio pintado": { "0":{m2:0.6,rate:284.05}, "1":{m2:1.4667,rate:298.06}, "2":{m2:2.225,rate:219.94} },
+  "Sobre de vidrio 6mm": { "1":{m2:1.0333,rate:224.33} },
+  "Tablilla de vidrio 10mm": { "0":{m2:3.85,rate:71.42}, "0.5":{m2:3.25,rate:78.53} },
+  "Ventana corrediza perfileria europa": { "0":{m2:2.6,rate:549.45}, "1":{m2:1.4667,rate:510.6}, "2":{m2:3.75,rate:397.85} },
+  "Vidrio Acanalado 8mm": { "retiro por taller":{m2:2.4167,rate:98.67} },
+  "Vidrio bronce 10mm": { "retiro por el taller":{m2:1.0306,rate:60.4} },
+  "Vidrio bronce 5mm": { "retiro por el taller":{m2:2.26,rate:29.64} },
+  "Vidrio bronce 6mm": { "instalado":{m2:1.65,rate:209.38}, "retiro por el taller":{m2:1.4944,rate:47.89} },
+  "Vidrio claro 10mm": { "retiro por el taller":{m2:1.3833,rate:39.78} },
+  "Vidrio claro 5+5": { "retiro por taller":{m2:38.1333,rate:59.0} },
+  "Vidrio claro 5mm": { "retiro por el taller":{m2:1.17,rate:29.0} },
+  "Vidrio claro 6mm": { "instalado":{m2:1.5,rate:139.0}, "retiro por el taller":{m2:0.9833,rate:42.33} },
+  "Vidrio gris 10mm": { "retiro por taller":{m2:1.9308,rate:61.62} },
+  "Vidrio gris 5mm": { "retiro por el taller":{m2:1.0333,rate:42.33} },
+  "Vidrio gris 6mm": { "retiro por el taller":{m2:1.36,rate:69.44} },
+  "Vidrio ultra claro 10mm": { "retiro por el taller":{m2:0.87,rate:83.0} },
+  "Vidrio ultra claro 10mm templado": { "instalado":{m2:1.2,rate:201.13} },
+  "Vidrio ultra claro 6mm": { "instalado":{m2:0.9125,rate:156.64}, "retiro por el taller":{m2:3.0,rate:43.76} },
+};
+
+// Fallback bracket for SPECIAL version formats (decimal / zero-padded) only.
+// Standard integer versions 0-4 now use the floor rule in pickVersionForM2().
+// These cover cabinas (2.0/2.5/3.0/3.5), cerramientos (04-11), etc.
+const VERSION_BRACKET = {
+  "0.5":2.5,
+  "2.0":2.0, "2.5":2.5, "3.0":3.0, "3.5":3.5,
+  "04":4.0,  "05":5.5,  "06":7.0,  "07":12.0,
+  "5":5.5,   "6":6.5,   "7":10.0,
+  "08":8.0,  "09":9.5,  "10":10.5, "11":12.0,
+};
+
+// ── BASE INDEX: {baseName → {ver → zohoItem}} ─────────────────────
+let _baseIndex = null;
+function buildBaseIndex() {
+  _baseIndex = {};
+  for (const z of zohoItems) {
+    const vm = z.name.match(/\s*\(([^)]+)\)\s*$/);
+    const base = vm ? z.name.slice(0, z.name.lastIndexOf('(')).trim() : z.name;
+    const ver  = vm ? vm[1] : '_';
+    if (!_baseIndex[base]) _baseIndex[base] = {};
+    _baseIndex[base][ver] = z;
+  }
+}
+function resetBaseIndex() { _baseIndex = null; }
+
+// Standard version bracket: version = floor(m²), capped at 4.
+//   (0) = 0.00 – 0.99 m²
+//   (1) = 1.00 – 1.99 m²
+//   (2) = 2.00 – 2.99 m²
+//   (3) = 3.00 – 3.99 m²
+//   (4) = 4.00 m² and above
+// This is the universal rule for all items that use integer versions 0-4.
+function standardVerForM2(m2) {
+  return String(Math.min(4, Math.max(0, Math.floor(m2))));
+}
+
+function pickVersionForM2(base, actualM2) {
+  const group = _baseIndex[base];
+  if (!group) return null;
+  const verKeys = Object.keys(group).filter(v => v !== '_');
+  if (!verKeys.length) return group['_'] || null;
+  if (verKeys.length === 1) return group[verKeys[0]];
+
+  // Detect standard integer-only versions (subset of 0-4)
+  const STANDARD = new Set(['0','1','2','3','4']);
+  const isStandard = verKeys.every(v => STANDARD.has(v));
+
+  if (isStandard) {
+    // Use floor rule — exact match or nearest available integer
+    const target = standardVerForM2(actualM2);
+    if (group[target]) return group[target];
+    // Some items don't have all 5 versions; pick closest integer
+    let bestVer = null, bestDiff = Infinity;
+    for (const v of verKeys) {
+      const diff = Math.abs(parseInt(v) - parseInt(target));
+      if (diff < bestDiff) { bestDiff = diff; bestVer = v; }
+    }
+    return bestVer ? group[bestVer] : group[verKeys[0]];
+  }
+
+  // Special version formats (decimal: 2.0/2.5/3.5, zero-padded: 04-11, text: "retiro por taller")
+  // → pattern-based closest-match using learned m² averages
+  const patterns = VERSION_PATTERNS[base] || {};
+  let bestVer = null, bestDiff = Infinity;
+  for (const ver of verKeys) {
+    let avg;
+    if (patterns[ver]?.m2 !== undefined)        avg = patterns[ver].m2;
+    else if (VERSION_BRACKET[ver] !== undefined) avg = VERSION_BRACKET[ver];
+    else if (!isNaN(parseFloat(ver)))            avg = parseFloat(ver);
+    else continue;  // skip text versions ("retiro por taller", etc.)
+    const diff = Math.abs(avg - actualM2);
+    if (diff < bestDiff) { bestDiff = diff; bestVer = ver; }
+  }
+  return bestVer ? group[bestVer] : group[verKeys[0]];
+}
+
+function autoMatch() {
+  if (!_baseIndex) buildBaseIndex();
+  quoteItems.forEach(item => {
+    // Never overwrite a product that was already matched or manually selected by the user.
+    // Once a zoho_item is assigned it is frozen — autoMatch only fills items that have none.
+    if (item.zoho_item) return;
+    const match = findBestMatch(item);
+    if (match) {
+      item.zoho_item   = match;
+      item.unit_price  = match.rate;
+      item.total_price = isPerUnitItem(item)
+        ? r2(match.rate * (item.cantidad||1))           // per-unit: total = rate × cantidad
+        : r2(match.rate * item.m2 * (item.cantidad||1)); // per-m²:  total = rate × m² × cantidad
+    }
+  });
+  renderTable();
+  updateSubtotal();
+}
+
+// Per-tipo: which base-name keywords MUST appear for a match to be valid.
+// Prevents LED matching espejo, espejo matching baranda, etc.
+const TYPE_REQUIRE = {
+  espejo:      b => /espejo/i.test(b) && !/\bled\b|flotar/i.test(b),
+  cabina:      b => /cabina/i.test(b),
+  cerramiento: b => /cerramiento/i.test(b),
+  puerta:      b => /puerta/i.test(b) && !/espejo/i.test(b),
+  // LED items: must contain "led" or "flotar"/"base para flotar", and NEVER "espejo"
+  led:         b => (/\bled\b|flotar/i.test(b)) && !/espejo/i.test(b),
+  baranda:     b => /baranda/i.test(b),
+  ventana:     b => /ventana/i.test(b),
+  templado:    b => /tablilla|templado/i.test(b),
+  fijo:        b => /\bfijo\b|paño/i.test(b),
+  division:    b => /divis|mampara/i.test(b),
+};
+
+// Items sold por UNIDAD (cantidad entera), not per m².
+// quantity en Zoho = cantidad (integer), total = rate × cantidad.
+function isPerUnitItem(item) {
+  if (item.tipo === 'led') return true;
+  const name = (item.zoho_item?.name || item.descripcion || '').toLowerCase();
+  // Base para flotar, perforaciones, canteo (ml), tablillas for pines (each piece counted)
+  if (/base para flotar|perforaci|\bled\b/i.test(name)) return true;
+  return false;
+}
+
+function findBestMatch(item) {
+  if (!zohoItems.length) return null;
+  if (!_baseIndex) buildBaseIndex();
+
+  // Build query — skip undefined/null fields to avoid noise
+  const parts = [item.tipo, item.descripcion, item.color,
+                 item.espesor, item.borde].filter(v => v && v !== 'undefined' && v !== 'null');
+  const query = parts.join(' ').toLowerCase();
+
+  // Restrict candidate pool to bases that match the item type
+  const typeFilter = TYPE_REQUIRE[item.tipo];
+  const allBases   = Object.keys(_baseIndex);
+  const pool       = typeFilter ? allBases.filter(typeFilter) : allBases;
+  const candidates = pool.length > 0 ? pool : allBases; // fall back if nothing passes filter
+
+  // Score candidates
+  let bestBase = null, bestScore = -1;
+  for (const base of candidates) {
+    const sampleItem = Object.values(_baseIndex[base])[0];
+    const haystack = `${base} ${sampleItem?.description || ''}`.toLowerCase();
+    const score = similarity(query, haystack);
+    if (score > bestScore) { bestScore = score; bestBase = base; }
+  }
+  if (!bestBase) return null;
+
+  // Version is based on TOTAL m² (per-piece × cantidad)
+  const totalM2 = (item.m2 || 0) * (item.cantidad || 1);
+  return pickVersionForM2(bestBase, totalM2);
+}
+
+function similarity(a, b) {
+  const STOP = new Set(['de','la','el','en','con','para','sin','por','y','o','a','al','del','un','una']);
+  const tok = s => s.toLowerCase().replace(/[^\wáéíóúüñ\s]/g,' ').split(/\s+/).filter(t=>t.length>1&&!STOP.has(t));
+  const tA = tok(a), tB = tok(b);
+  const sA = new Set(tA), sB = new Set(tB);
+  const inter = [...sA].filter(t=>sB.has(t)).length;
+  const union = new Set([...tA,...tB]).size;
+  const jaccard = union===0 ? 0 : inter/union;
+
+  // Glass-industry keyword bonuses (from 200-quote analysis)
+  const PAIRS = [
+    {q:['espejo','mirror','esp'],    h:['espejo','mirror'],      boost:0.40},
+    {q:['cabina','ducha','shower'],  h:['cabina','ducha'],       boost:0.40},
+    {q:['cerramiento','cierre'],     h:['cerramiento'],          boost:0.35},
+    {q:['puerta'],                   h:['puerta'],               boost:0.25},
+    {q:['corrediza','sliding','slide'],h:['corrediza','slide'],  boost:0.25},
+    {q:['abatible','swing'],         h:['abatible'],             boost:0.25},
+    {q:['ventana','window'],         h:['ventana','window'],     boost:0.25},
+    {q:['led','luz','light'],        h:['led'],                  boost:0.20},
+    {q:['tablilla','glass tile'],    h:['tablilla'],             boost:0.30},
+    {q:['revestimiento','revest'],   h:['revestimiento'],        boost:0.35},
+    {q:['baranda','handrail','barandal'],h:['baranda'],          boost:0.35},
+    {q:['bronce','bronze','cafe'],   h:['bronce'],               boost:0.20},
+    {q:['gris','grey','gray'],       h:['gris'],                 boost:0.20},
+    {q:['pulido','pulid','polished'],h:['pulido'],               boost:0.10},
+    {q:['biselado','bisel','bevel'], h:['biselado'],             boost:0.15},
+    {q:['canteo','canto'],           h:['canteo'],               boost:0.40},
+    {q:['aluminio','marco','perfil'],h:['aluminio','marco'],     boost:0.15},
+    {q:['templado','temper'],        h:['templado'],             boost:0.10},
+  ];
+  const aL = a.toLowerCase(), bL = b.toLowerCase();
+  let bonus = 0;
+  for (const {q,h,boost} of PAIRS) {
+    if (q.some(w=>aL.includes(w)) && h.some(w=>bL.includes(w))) { bonus = Math.max(bonus,boost); }
+  }
+  // Mirror-color penalty: avoid matching claro→bronce or bronce→claro
+  const mirrorColors = [['claro','bronce'],['claro','gris'],['bronce','gris']];
+  for (const [c1,c2] of mirrorColors) {
+    if ((aL.includes(c1)&&bL.includes(c2))||(aL.includes(c2)&&bL.includes(c1))) bonus -= 0.30;
+  }
+
+  return jaccard + Math.min(bonus, 0.50);
+}
+
+// ── CLAUDE API ──────────────────────────────────────────────────
+async function callClaude(base64, mediaType, apiKey) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 4096,
+      system: 'Eres experto en planos arquitectónicos de vidrio y espejos para una empresa de vidrios arquitectónicos. Responde SOLO con JSON válido, sin markdown ni explicaciones.',
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: `Analiza este plano arquitectónico y extrae TODOS los elementos de vidrio, espejo o aluminio.
+
+Responde SOLO con este JSON exacto (sin markdown):
+{"items":[{"tipo":"espejo","descripcion":"Espejo claro pulido","color":"claro","espacio":"Baño principal","ancho":1.20,"alto":1.80,"espesor":"6mm","borde":"pulido","cantidad":1,"m2":2.16,"notas":null,"confianza":0.90}],"notas_generales":"desc","advertencias":[]}
+
+TIPOS (elige el más específico — basado en catálogo real de la empresa):
+- "espejo" → espejos planos (claro/bronce/gris), con/sin diseño, biselado, redondo, forma orgánica, semicírculo
+- "cabina" → cabinas de ducha con puerta abatible / corrediza / cabezal / paño fijo
+- "cerramiento" → cerramientos grandes con paños fijos y/o puertas (escaleras, balcones, divisiones piso-techo)
+- "puerta" → Puerta corrediza TechSlide (sistema con cierre soft), Puerta abatible con bisagra hidráulica, Puerta de aluminio con vidrio para mobiliario
+- "ventana" → Ventana corrediza perfilería tipo Europa
+- "templado" → tablillas de vidrio 10mm, revestimientos de vidrio pintado
+- "led" → espejos con LED, "LED con base para flotar", luz directa
+- "baranda" → barandas de vidrio (con botones, pines, base T)
+- "otro" → canteo (metros lineales), perforaciones, base para flotar, desinstalación, instalación, adicional
+
+COLOR (espejo/vidrio): claro | bronce | gris | ultra claro | fumé
+BORDES: pulido | biselado | recto | ninguno
+ESPESOR típico real:
+  - Espejos: 6mm (95% de los casos), a veces 3mm
+  - Cabinas/Cerramientos/Puertas templadas: 10mm
+  - Vidrio para mobiliario: 5mm o 6mm
+  - Laminados: 5+5mm
+ESPACIOS comunes que aparecen en planos: "Baño principal", "Baño de visitas", "Baño secundario", "Cocina", "Sala", "Comedor", "Entrada", "Closet", "Gym", "Balcón", "Sauna", "Mueble de TV", "Lavandería", "Den", "Recamara principal" (rec ppal), "Rec mujer", "Habitación", "Jardinera"
+Medidas en METROS. m2 = ancho × alto (por pieza, NO multipliques por cantidad). Si solo hay una dimensión visible, estima la otra basándote en proporciones típicas del espacio.
+
+IMPORTANTE:
+- Si detectas un espejo en un baño, considera si lleva LED ("LED con base para flotar")
+- Espejos generalmente llevan "Base para flotar espejos" como item adicional pequeño
+- Items grandes (cerramientos, cabinas) usualmente son 10mm templado
+- "Canteo" se cobra en metros lineales (qty = perímetro pulido), no en m²` }
+        ],
+      }],
+    }),
+  });
+  if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(e?.error?.message || `Error API ${r.status}`); }
+  const data = await r.json();
+  let text = data.content[0].text.trim().replace(/^```(?:json)?\s*/m,'').replace(/\s*```\s*$/m,'');
+  const s = text.indexOf('{'), e2 = text.lastIndexOf('}')+1;
+  if (s !== -1) text = text.slice(s, e2);
+  const parsed = JSON.parse(text);
+  const VALID_TIPOS = new Set(['espejo','cabina','cerramiento','puerta','ventana','templado','fijo','division','led','baranda','otro']);
+  parsed.items = (parsed.items||[]).map(i => {
+    const tipo = VALID_TIPOS.has(i.tipo) ? i.tipo : 'otro';
+    const ancho = parseFloat(i.ancho)||0, alto = parseFloat(i.alto)||0, cant = parseInt(i.cantidad)||1;
+    return {
+      tipo, descripcion: i.descripcion||'',
+      color: i.color||'claro',
+      espacio: i.espacio||'',
+      ancho, alto, espesor: i.espesor||'6mm', borde: i.borde||'ninguno',
+      cantidad: cant,
+      m2: r4(ancho*alto),
+      notas: i.notas||null, confianza: parseFloat(i.confianza)||0.7,
+    };
+  });
+  return parsed;
+}
+
+// ── PDF → image ─────────────────────────────────────────────────
+async function pdfToImage(file) {
+  const { getDocument, GlobalWorkerOptions } = await import(
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs'
+  );
+  GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+  const pdf  = await getDocument({ data: await file.arrayBuffer() }).promise;
+  const page = await pdf.getPage(1);
+  const vp   = page.getViewport({ scale: 2.0 });
+  const canvas = document.createElement('canvas');
+  canvas.width = vp.width; canvas.height = vp.height;
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+  return { base64: dataUrl.split(',')[1], mediaType: 'image/jpeg' };
+}
+async function imgToBase64(file) {
+  return new Promise((res,rej) => {
+    const reader = new FileReader();
+    reader.onload = e => res({ base64: e.target.result.split(',')[1], mediaType: file.type||'image/jpeg' });
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── RENDER ──────────────────────────────────────────────────────
+const TYPE_LABELS = { espejo:'Espejo', cabina:'Cabina ducha', cerramiento:'Cerramiento', puerta:'Puerta', ventana:'Ventana', templado:'V. Templado', fijo:'V. Fijo', division:'División', led:'LED', baranda:'Baranda', otro:'Otro' };
+const TYPE_COLORS = { espejo:'bg-purple-100 text-purple-700', cabina:'bg-sky-100 text-sky-700', cerramiento:'bg-indigo-100 text-indigo-700', puerta:'bg-violet-100 text-violet-700', ventana:'bg-teal-100 text-teal-700', templado:'bg-blue-100 text-blue-700', fijo:'bg-teal-100 text-teal-700', division:'bg-indigo-100 text-indigo-700', led:'bg-yellow-100 text-yellow-700', baranda:'bg-orange-100 text-orange-700', otro:'bg-slate-100 text-slate-700' };
+
+function renderResults(result) {
+  document.getElementById('results-section').classList.remove('hidden');
+  const total = quoteItems.reduce((s,i)=>s+i.total_price,0);
+  document.getElementById('stats-bar').innerHTML = [
+    { l:'Items detectados', v: quoteItems.length },
+    { l:'m² totales', v: quoteItems.reduce((s,i)=>s+(i.m2*(i.cantidad||1)),0).toFixed(2)+' m²' },
+    { l:'Conf. promedio', v: Math.round(quoteItems.reduce((s,i)=>s+i.confianza,0)/quoteItems.length*100)+'%' },
+    { l:'Subtotal est.', v: '$'+total.toFixed(2) },
+  ].map(s=>`<div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100"><p class="text-xs text-slate-500 mb-1">${s.l}</p><p class="text-2xl font-bold text-slate-800">${s.v}</p></div>`).join('');
+
+  if (result.advertencias?.length) {
+    document.getElementById('warnings-box').classList.remove('hidden');
+    document.getElementById('warnings-list').innerHTML = result.advertencias.map(w=>`<li>${w}</li>`).join('');
+  }
+  if (result.notas_generales) document.getElementById('notes-label').textContent = '— '+result.notas_generales;
+
+  // Update Zoho button based on connection
+  const zBtn = document.getElementById('zoho-quote-btn');
+  if (!zohoOk) {
+    zBtn.classList.add('opacity-50');
+    zBtn.title = 'Inicia el proxy Zoho (zoho_proxy.py) para crear borradores en Zoho';
+  }
+
+  renderTable();
+  updateSubtotal();
+  document.getElementById('results-section').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function renderTable() {
+  document.getElementById('items-body').innerHTML = quoteItems.map((item, idx) => {
+    const cc = item.confianza >= 0.8 ? 'text-green-600 bg-green-50' : item.confianza >= 0.6 ? 'text-yellow-600 bg-yellow-50' : 'text-red-600 bg-red-50';
+    const zName = item.zoho_item
+      ? `<span class="text-green-700 font-medium">${item.zoho_item.name}</span>`
+      : `<span class="text-slate-400 italic">Sin asignar</span>`;
+
+    return `<tr class="${idx%2===0?'bg-white':'bg-slate-50/50'} border-t border-slate-100">
+      <td class="px-3 py-3 text-slate-400 text-xs">${idx+1}</td>
+      <td class="px-3 py-3"><span class="inline-block rounded-full text-xs px-2 py-0.5 font-medium ${TYPE_COLORS[item.tipo]||TYPE_COLORS.otro}">${TYPE_LABELS[item.tipo]||item.tipo}</span></td>
+      <td class="px-3 py-3">
+        <p class="font-medium text-slate-800 text-xs leading-snug">${item.descripcion}</p>
+        <p class="text-xs text-slate-400">${item.ancho.toFixed(2)}m × ${item.alto.toFixed(2)}m${item.espesor && item.espesor!=='undefined' ? ' · '+item.espesor : ''}${item.borde && item.borde!=='undefined' && item.borde!=='ninguno' ? ' · borde '+item.borde : ''}</p>
+      </td>
+      <td class="px-3 py-3 text-center font-mono text-xs text-slate-700">${isPerUnitItem(item) ? (item.cantidad||1)+' ud' : item.m2.toFixed(4)}</td>
+      <td class="px-3 py-3 min-w-[200px]">
+        <div id="zname-${idx}" class="text-xs mb-1">${zName}</div>
+        <select id="sel-${idx}" onchange="selectZoho(${idx}, this.value)"
+          class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-sky-300 bg-white">
+          <option value="">— buscar producto —</option>
+          ${zohoItems.map(z=>`<option value="${z.item_id}">${z.name} · $${z.rate}</option>`).join('')}
+        </select>
+      </td>
+      <td class="px-3 py-3 text-right">
+        <input type="number" min="0" step="0.01" value="${item.unit_price.toFixed(2)}"
+          onchange="updatePrice(${idx}, this.value)"
+          class="w-20 text-right border border-slate-200 rounded px-1 py-0.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-sky-300">
+      </td>
+      <td class="px-3 py-3 text-right font-semibold font-mono text-xs text-slate-800 whitespace-nowrap">$<span id="total-${idx}">${item.total_price.toFixed(2)}</span></td>
+      <td class="px-3 py-3 text-center"><span class="inline-block rounded-full text-xs px-2 py-0.5 font-medium ${cc}">${Math.round(item.confianza*100)}%</span></td>
+    </tr>`;
+  }).join('');
+
+  // Set select values programmatically after innerHTML (more reliable than 'selected' attribute)
+  quoteItems.forEach((item, idx) => {
+    const sel = document.getElementById(`sel-${idx}`);
+    if (sel && item.zoho_item?.item_id) sel.value = item.zoho_item.item_id;
+  });
+}
+
+window.selectZoho = (idx, itemId) => {
+  const z = zohoItems.find(i => i.item_id === itemId);
+  quoteItems[idx].zoho_item        = z || null;
+  quoteItems[idx]._manuallyPicked  = true;  // locked — autoMatch will never touch this item again
+  quoteItems[idx].unit_price       = z ? z.rate : quoteItems[idx].unit_price;
+  const it = quoteItems[idx];
+  quoteItems[idx].total_price = isPerUnitItem(it)
+    ? r2(it.unit_price * (it.cantidad||1))
+    : r2(it.unit_price * it.m2 * (it.cantidad||1));
+  renderTable();
+  updateSubtotal();
+};
+
+window.updatePrice = (idx, val) => {
+  quoteItems[idx].unit_price  = parseFloat(val)||0;
+  const it2 = quoteItems[idx];
+  quoteItems[idx].total_price = isPerUnitItem(it2)
+    ? r2(it2.unit_price * (it2.cantidad||1))
+    : r2(it2.unit_price * it2.m2 * (it2.cantidad||1));
+  document.getElementById(`total-${idx}`).textContent = quoteItems[idx].total_price.toFixed(2);
+  updateSubtotal();
+};
+
+function updateSubtotal() {
+  document.getElementById('subtotal-cell').textContent = '$'+quoteItems.reduce((s,i)=>s+i.total_price,0).toFixed(2);
+}
+
+// ── QUOTE DIALOG ────────────────────────────────────────────────
+window.openQuoteDialog = (withZoho) => {
+  quoteMode = withZoho && zohoOk;
+  document.getElementById('quote-success').classList.add('hidden');
+  document.getElementById('quote-form').classList.remove('hidden');
+  document.getElementById('quote-error').classList.add('hidden');
+
+  const sub = quoteItems.reduce((s,i)=>s+i.total_price,0);
+  const tax = parseFloat(localStorage.getItem('gq_tax')||'7');
+  const itbms = sub*(tax/100);
+  const total = sub+itbms;
+
+  const mapped     = quoteItems.filter(i => i.zoho_item && i.zoho_item.item_id).length;
+  const totalItems = quoteItems.length;
+
+  // Reset button always
+  document.getElementById('quote-submit-btn').disabled = false;
+  const errBox = document.getElementById('quote-error');
+  errBox.classList.add('hidden');
+  errBox.removeAttribute('style');
+
+  document.getElementById('quote-modal-title').textContent = quoteMode ? 'Crear borrador en Zoho' : 'Generar cotización PDF';
+  document.getElementById('quote-modal-sub').textContent   = quoteMode
+    ? `${mapped} de ${totalItems} items con producto Zoho asignado`
+    : 'Genera un PDF profesional para imprimir o compartir';
+  document.getElementById('submit-label').textContent = quoteMode ? 'Crear borrador en Zoho Books' : 'Imprimir / Descargar PDF';
+
+  if (quoteMode && mapped === 0) {
+    errBox.innerHTML = 'Ningún item tiene producto Zoho asignado. Selecciona un producto del <strong>dropdown</strong> en cada fila de la tabla.';
+    errBox.classList.remove('hidden');
+    document.getElementById('quote-submit-btn').disabled = true;
+  } else if (quoteMode && mapped < totalItems) {
+    errBox.style.cssText = 'background:#fefce8;border-color:#fde68a;color:#92400e;';
+    errBox.innerHTML = `Solo ${mapped} de ${totalItems} items tienen producto Zoho. Los demás se omitirán.`;
+    errBox.classList.remove('hidden');
+  }
+
+  document.getElementById('quote-summary').innerHTML = `
+    ${quoteItems.map(i=>`<div class="flex justify-between text-xs text-slate-600"><span class="truncate mr-3">${i.descripcion} <span class="text-slate-400">(${i.m2.toFixed(2)}m²)</span></span><span class="shrink-0 font-medium">$${i.total_price.toFixed(2)}</span></div>`).join('')}
+    <div class="border-t border-slate-200 pt-2 mt-1 space-y-1">
+      <div class="flex justify-between text-sm text-slate-600"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div>
+      <div class="flex justify-between text-sm text-slate-600"><span>ITBMS ${tax}%</span><span>$${itbms.toFixed(2)}</span></div>
+      <div class="flex justify-between font-bold text-slate-800 text-base pt-1"><span>TOTAL</span><span style="color:var(--cd-blue-deeper)">$${total.toFixed(2)}</span></div>
+    </div>`;
+
+  document.getElementById('quote-modal').classList.remove('hidden');
+};
+window.closeQuoteDialog = () => document.getElementById('quote-modal').classList.add('hidden');
+
+// ── CUSTOMER SEARCH AUTOCOMPLETE ────────────────────────────────
+let _customerSearchTimer = null;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q-customer-search') return;
+  clearTimeout(_customerSearchTimer);
+  const q = e.target.value.trim();
+  document.getElementById('q-customer').value = '';
+  document.getElementById('q-customer-selected').classList.add('hidden');
+  if (q.length < 2) { document.getElementById('q-customer-dropdown').classList.add('hidden'); return; }
+  _customerSearchTimer = setTimeout(() => searchCustomers(q), 300);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#q-customer-search') && !e.target.closest('#q-customer-dropdown'))
+    document.getElementById('q-customer-dropdown').classList.add('hidden');
+});
+
+async function searchCustomers(q) {
+  const dd = document.getElementById('q-customer-dropdown');
+  dd.innerHTML = '<div class="px-4 py-2 text-xs text-slate-400">Buscando...</div>';
+  dd.classList.remove('hidden');
+  try {
+    const r = await fetch(`${PROXY}/contacts/search?name=${encodeURIComponent(q)}`);
+    const data = await r.json();
+    const contacts = data.contacts || [];
+    if (!contacts.length) {
+      dd.innerHTML = '<div class="px-4 py-2 text-xs text-slate-400">Sin resultados</div>';
+      return;
+    }
+    dd.innerHTML = contacts.map(c =>
+      `<div class="px-4 py-2.5 text-sm hover:bg-[#EBF7FD] cursor-pointer border-b border-slate-100 last:border-0"
+        data-id="${c.contact_id}" data-name="${c.contact_name}">
+        <span class="font-medium text-slate-800">${c.contact_name}</span>
+        ${c.email ? `<span class="text-slate-400 text-xs ml-2">${c.email}</span>` : ''}
+      </div>`
+    ).join('');
+    dd.querySelectorAll('[data-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        document.getElementById('q-customer').value      = el.dataset.id;
+        document.getElementById('q-customer-search').value = el.dataset.name;
+        document.getElementById('q-customer-selected').textContent = `${el.dataset.name}`;
+        document.getElementById('q-customer-selected').classList.remove('hidden');
+        dd.classList.add('hidden');
+      });
+    });
+  } catch { dd.innerHTML = '<div class="px-4 py-2 text-xs text-red-400">Error al buscar</div>'; }
+}
+
+window.submitQuote = async () => {
+  const contactId   = document.getElementById('q-customer').value.trim();
+  const customerName = document.getElementById('q-customer-search').value.trim();
+  const project     = document.getElementById('q-project').value.trim();
+  if (quoteMode && !contactId) { alert('Selecciona un cliente de la lista Zoho.'); return; }
+  if (!customerName || !project) { alert('Completa cliente y proyecto.'); return; }
+
+  if (quoteMode) {
+    await submitToZoho(contactId, customerName, project);
+  } else {
+    printQuote(customerName, project);
+  }
+};
+
+// ── CREATE IN ZOHO ──────────────────────────────────────────────
+async function submitToZoho(contactId, customerName, project) {
+  const btn = document.getElementById('quote-submit-btn');
+  btn.disabled = true;
+  document.getElementById('submit-label').textContent = 'Creando en Zoho...';
+  document.getElementById('quote-error').classList.add('hidden');
+
+  const itemsPayload = quoteItems
+    .filter(i => i.zoho_item && i.zoho_item.item_id)
+    .map(i => {
+      // Build description matching the company's real quote format:
+      //   Espacio
+      //   Descripción del item
+      //   Borde: X
+      //   Espesor: Xmm
+      //   Medidas: A.AAm x B.BBm
+      const lines = [];
+      if (i.espacio) lines.push(i.espacio);
+      lines.push(i.descripcion);
+      if (i.color && i.color !== 'claro' && i.color !== 'undefined') lines.push(`Color: ${i.color}`);
+      if (i.borde && i.borde !== 'undefined' && i.borde !== 'ninguno') lines.push(`Borde: ${i.borde}`);
+      if (i.espesor && i.espesor !== 'undefined') lines.push(`Espesor: ${i.espesor}`);
+      if (i.ancho && i.alto) lines.push(`Medidas: ${i.ancho.toFixed(2)}m x ${i.alto.toFixed(2)}m`);
+      // Per-unit items (LED, base para flotar, perforaciones): quantity = cantidad as integer
+      // Per-m² items (espejos, cabinas, etc.): quantity = m² × cantidad
+      const isUnit = isPerUnitItem(i);
+      const item = {
+        item_id:     i.zoho_item.item_id,
+        description: lines.join('\n'),
+        quantity:    isUnit ? (i.cantidad||1) : parseFloat((i.m2 * (i.cantidad||1)).toFixed(4)),
+        rate:        parseFloat(i.unit_price.toFixed(2)),
+      };
+      if (i.zoho_item.tax_id) item.tax_id = i.zoho_item.tax_id;
+      return item;
+    });
+
+  if (itemsPayload.length === 0) {
+    const box = document.getElementById('quote-error');
+    box.textContent = 'Ningún item tiene producto de Zoho asignado. En la tabla, selecciona un producto del dropdown en cada fila antes de crear el borrador.';
+    box.classList.remove('hidden');
+    btn.disabled = false;
+    document.getElementById('submit-label').textContent = 'Crear borrador en Zoho Books';
+    return;
+  }
+
+  try {
+    const r = await fetch(`${PROXY}/estimates`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contact_id:   contactId,
+        customer_name: customerName,
+        project_name:  project,
+        notes:         document.getElementById('q-notes').value.trim(),
+        items:         itemsPayload,
+      }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || `Error ${r.status}`);
+
+    const isQueued = data.queued === true;
+    saveQuoteRecord(data.estimate_number, customerName, project);
+    document.getElementById('s-number').textContent = data.estimate_number;
+    document.getElementById('s-total').textContent  = `$${(data.total||0).toFixed(2)}`;
+    document.getElementById('s-zoho-url').href      = data.zoho_url || '#';
+
+    if (isQueued) {
+      document.getElementById('s-icon-ok').classList.add('hidden');
+      document.getElementById('s-icon-queue').classList.remove('hidden');
+      document.getElementById('s-title').textContent    = '¡Cotización guardada!';
+      document.getElementById('s-subtitle').textContent = 'Sincronizando con Zoho... escríbele a Claude: "sync estimates"';
+      document.getElementById('s-status-badge').textContent  = 'Sincronizando';
+      document.getElementById('s-status-badge').className    = 'inline-block rounded-full bg-orange-100 text-orange-700 text-xs px-2 py-0.5 font-medium';
+      document.getElementById('s-zoho-url').textContent      = 'Ver Estimaciones en Zoho Books';
+      document.getElementById('s-zoho-url').href             = 'https://books.zoho.com/app/732047925#/quotes?filter_by=Status.All&sort_column=date&sort_order=D';
+    } else {
+      document.getElementById('s-icon-ok').classList.remove('hidden');
+      document.getElementById('s-icon-queue').classList.add('hidden');
+      document.getElementById('s-title').textContent         = '¡Borrador creado en Zoho!';
+      document.getElementById('s-subtitle').textContent      = 'Listo para revisar y enviar al cliente';
+      document.getElementById('s-status-badge').textContent  = 'Borrador';
+      document.getElementById('s-status-badge').className    = 'inline-block rounded-full bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 font-medium';
+      document.getElementById('s-zoho-url').textContent      = 'Ver Estimaciones en Zoho Books';
+      document.getElementById('s-zoho-url').href             = data.zoho_url || 'https://books.zoho.com/app/732047925#/quotes?filter_by=Status.All&sort_column=date&sort_order=D';
+    }
+
+    document.getElementById('quote-form').classList.add('hidden');
+    document.getElementById('quote-success').classList.remove('hidden');
+  } catch(err) {
+    const box = document.getElementById('quote-error');
+    box.textContent = 'Error: ' + err.message;
+    box.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('submit-label').textContent = 'Crear borrador en Zoho Books';
+  }
+}
+
+// ── PRINT QUOTE ─────────────────────────────────────────────────
+function printQuote(customer, project) {
+  const notes    = document.getElementById('q-notes').value.trim();
+  const company  = localStorage.getItem('gq_company') || 'Tu Empresa';
+  const contact  = localStorage.getItem('gq_contact_info') || '';
+  const tax      = parseFloat(localStorage.getItem('gq_tax')||'7');
+  const sub      = quoteItems.reduce((s,i)=>s+i.total_price,0);
+  const itbms    = sub*(tax/100);
+  const total    = sub+itbms;
+  quoteCounter++;
+  localStorage.setItem('gq_counter', quoteCounter.toString());
+  const num   = `COT-${quoteCounter}`;
+  saveQuoteRecord(num, customer, project);
+  const today = new Date().toLocaleDateString('es-PA',{year:'numeric',month:'long',day:'numeric'});
+  const exp   = new Date(Date.now()+30*864e5).toLocaleDateString('es-PA',{year:'numeric',month:'long',day:'numeric'});
+
+  document.getElementById('print-area').style.display = 'block';
+  document.getElementById('print-area').innerHTML = `
+  <div style="font-family:Arial,sans-serif;max-width:800px;margin:0 auto;padding:40px;background:#fff;color:#1e293b;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:24px;border-bottom:3px solid #1e40af;">
+      <div>
+        <h1 style="font-size:26px;font-weight:800;color:#1e40af;margin:0 0 4px;">${company}</h1>
+        <p style="color:#64748b;margin:0;font-size:13px;">${contact}</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="background:#1e40af;color:white;padding:10px 20px;border-radius:8px;display:inline-block;">
+          <p style="margin:0;font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:.8;">Cotización</p>
+          <p style="margin:4px 0 0;font-size:22px;font-weight:800;">${num}</p>
+        </div>
+        <p style="color:#64748b;font-size:12px;margin:8px 0 2px;">Fecha: ${today}</p>
+        <p style="color:#64748b;font-size:12px;margin:0;">Válida hasta: ${exp}</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
+      <div style="background:#f8fafc;border-radius:10px;padding:14px;border-left:4px solid #3b82f6;">
+        <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin:0 0 6px;">Cliente</p>
+        <p style="font-size:15px;font-weight:700;color:#1e293b;margin:0;">${customer}</p>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:14px;border-left:4px solid #8b5cf6;">
+        <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin:0 0 6px;">Proyecto</p>
+        <p style="font-size:15px;font-weight:700;color:#1e293b;margin:0;">${project}</p>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px;">
+      <thead>
+        <tr style="background:#1e293b;color:white;">
+          <th style="padding:9px 10px;text-align:left;">#</th>
+          <th style="padding:9px 10px;text-align:left;">Descripción</th>
+          <th style="padding:9px 8px;text-align:center;">Medidas</th>
+          <th style="padding:9px 8px;text-align:center;">Esp.</th>
+          <th style="padding:9px 8px;text-align:center;">Cant.</th>
+          <th style="padding:9px 8px;text-align:right;">m²</th>
+          <th style="padding:9px 8px;text-align:right;">$/m²</th>
+          <th style="padding:9px 10px;text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${quoteItems.map((item,i)=>`
+        <tr style="border-bottom:1px solid #e2e8f0;background:${i%2===0?'#fff':'#f8fafc'};">
+          <td style="padding:10px;">${i+1}</td>
+          <td style="padding:10px;">
+            <p style="font-weight:600;color:#1e293b;margin:0 0 2px;">${item.zoho_item?.name||item.descripcion}</p>
+            <p style="color:#64748b;font-size:11px;margin:0;">${item.descripcion}${item.notas?' · '+item.notas:''}${item.borde&&item.borde!=='undefined'&&item.borde!=='ninguno'?' · Borde: '+item.borde:''}</p>
+          </td>
+          <td style="padding:10px;text-align:center;white-space:nowrap;">${item.ancho.toFixed(2)}×${item.alto.toFixed(2)}m</td>
+          <td style="padding:10px;text-align:center;">${item.espesor&&item.espesor!=='undefined'?item.espesor:'—'}</td>
+          <td style="padding:10px;text-align:center;">${item.cantidad}</td>
+          <td style="padding:10px;text-align:right;font-family:monospace;">${item.m2.toFixed(4)}</td>
+          <td style="padding:10px;text-align:right;font-family:monospace;">$${item.unit_price.toFixed(2)}</td>
+          <td style="padding:10px;text-align:right;font-family:monospace;font-weight:700;">$${item.total_price.toFixed(2)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:24px;">
+      <div style="min-width:260px;">
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:13px;"><span style="color:#64748b;">Subtotal</span><span style="font-weight:600;">$${sub.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:13px;"><span style="color:#64748b;">ITBMS ${tax}%</span><span style="font-weight:600;">$${itbms.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;background:#1e40af;border-radius:8px;margin-top:8px;">
+          <span style="color:white;font-weight:700;font-size:15px;">TOTAL</span>
+          <span style="color:white;font-weight:800;font-size:17px;font-family:monospace;">$${total.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>
+    ${notes?`<div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:12px;margin-bottom:16px;"><p style="font-weight:600;color:#92400e;margin:0 0 4px;font-size:11px;text-transform:uppercase;">Notas</p><p style="color:#78350f;font-size:12px;margin:0;">${notes}</p></div>`:''}
+    <div style="background:#f1f5f9;border-radius:8px;padding:14px;margin-bottom:20px;">
+      <p style="font-weight:600;color:#475569;margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;">Términos y Condiciones</p>
+      <ul style="color:#64748b;font-size:11px;margin:0;padding-left:14px;line-height:1.9;">
+        <li>Cotización válida por 30 días.</li>
+        <li>50% de anticipo para iniciar fabricación.</li>
+        <li>Saldo contra entrega.</li>
+        <li>Medidas sujetas a verificación en campo.</li>
+        <li>No incluye instalación salvo que se indique.</li>
+      </ul>
+    </div>
+    <div style="text-align:center;padding-top:16px;border-top:1px solid #e2e8f0;">
+      <p style="color:#94a3b8;font-size:11px;margin:0;">${company} · ${contact}</p>
+    </div>
+  </div>`;
+
+  closeQuoteDialog();
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => { document.getElementById('print-area').style.display = 'none'; }, 500);
+  }, 200);
+}
+
+// ── UI HELPERS ──────────────────────────────────────────────────
+function showLoading(msg) {
+  document.getElementById('drop-idle').classList.add('hidden');
+  document.getElementById('drop-preview').classList.add('hidden');
+  document.getElementById('drop-loading').classList.remove('hidden');
+  document.getElementById('loading-label').textContent = msg;
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('hero').classList.add('hidden');
+}
+function setLoadingLabel(msg) { document.getElementById('loading-label').textContent = msg; }
+function showIdle() {
+  document.getElementById('drop-loading').classList.add('hidden');
+  document.getElementById('drop-preview').classList.add('hidden');
+  document.getElementById('drop-idle').classList.remove('hidden');
+  document.getElementById('hero').classList.remove('hidden');
+}
+function showPreview(base64, mt, name) {
+  document.getElementById('drop-loading').classList.add('hidden');
+  document.getElementById('drop-idle').classList.add('hidden');
+  document.getElementById('drop-preview').classList.remove('hidden');
+  document.getElementById('preview-img').src  = `data:${mt};base64,${base64}`;
+  document.getElementById('preview-name').textContent = name;
+}
+function showError(msg) {
+  document.getElementById('upload-error-text').textContent = msg;
+  document.getElementById('upload-error').classList.remove('hidden');
+}
+function hideError() { document.getElementById('upload-error').classList.add('hidden'); }
+function r2(n) { return Math.round(n*100)/100; }
+function r4(n) { return Math.round(n*10000)/10000; }
+
+// ── DARK MODE ───────────────────────────────────────────────────
+function applyDark(on) {
+  document.body.classList.toggle('dark', on);
+  document.getElementById('dark-icon-moon').classList.toggle('hidden', on);
+  document.getElementById('dark-icon-sun').classList.toggle('hidden', !on);
+}
+window.toggleDark = () => {
+  const on = !document.body.classList.contains('dark');
+  applyDark(on);
+  localStorage.setItem('gq_dark', on ? '1' : '0');
+};
+applyDark(localStorage.getItem('gq_dark') === '1');
+
+// ── CHAT (no se persiste — se reinicia en cada recarga) ─────────
+// Limpia residuos de versiones anteriores que sí guardaban en localStorage
+try { localStorage.removeItem('gq_chat_history'); } catch(e) {}
+
+let chatHistory = [];     // sólo en memoria — se borra al recargar
+let chatBusy    = false;
+function saveChatHistory() { /* no-op: el chat es efímero */ }
+
+function updateChatPlanIndicator() {
+  const el  = document.getElementById('chat-plan-indicator');
+  const txt = document.getElementById('chat-plan-indicator-text');
+  if (!el) return;
+  const planosYaMandados = chatHistory.some(m => m._hadPlans);
+  if (lastPlans.length && !planosYaMandados) {
+    txt.textContent = lastPlans.length === 1
+      ? `${lastPlans[0].name} — agrégale un comentario`
+      : `${lastPlans.length} planos cargados — agrégales un comentario`;
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+function buildSystemPrompt() {
+  const itemsSummary = quoteItems.length
+    ? quoteItems.map((it, i) =>
+        `${i+1}. ${it.descripcion} | ${it.ancho}m×${it.alto}m | ${it.espesor} | cant:${it.cantidad} | ${it.m2.toFixed(2)}m² | $${it.total_price.toFixed(2)}`
+      ).join('\n')
+    : 'Ninguno aún.';
+  const zohoSample = zohoItems.slice(0, 40).map(z => `- ${z.name} ($${z.rate}/m²)`).join('\n');
+
+  const hasPlans = (typeof lastPlans !== 'undefined') && lastPlans.length > 0;
+  return `Eres el asistente de GlassQuote, app de cotización de vidrios y espejos para Clover Design.
+
+${hasPlans ? `IMPORTANTE: El usuario puede haber adjuntado el/los plano(s) en su mensaje. Analiza la imagen directamente y combina lo que ves con los comentarios del usuario.
+Si el usuario dice algo como "es un paño fijo con puerta" o "agrega este espejo de baño", USA EL PLANO Y SUS COMENTARIOS para generar los items con dimensiones reales, NO le hagas preguntas si puedes deducirlo del plano.
+SOLO pregunta si la información clave (medidas, color, espesor) NO se ve en el plano Y el usuario no la mencionó.
+
+` : ''}══════════ REGLAS CRÍTICAS — LEER ANTES DE RESPONDER ══════════
+
+REGLA #1 — NÚMERO EN PARÉNTESIS = CANTIDAD DE PIEZAS (NUNCA es versión ni m²):
+   "Espejo gris fumé 6mm directo a pared (2) 241.5x100.5 cms"
+    → el (2) significa que el cliente necesita 2 espejos de esas medidas → cantidad:2
+   "Tablilla de vidrio 12mm para pines (7) 33.8x13.8 cms"
+    → el (7) significa que el cliente necesita 7 tablillas → cantidad:7
+   Si NO hay número en paréntesis → cantidad:1 por defecto.
+   JAMÁS uses el número en paréntesis como versión del item ni como multiplicador de m².
+
+REGLA #2 — m² POR PIEZA vs VERSIÓN:
+   El campo m2 en el JSON = ancho × alto de UNA pieza (ej. 2.415 × 1.005 = 2.43 m²)
+   La VERSIÓN del item se elige por m² TOTALES = m2 × cantidad:
+     2 piezas × 2.43 m² = 4.86 m² totales → versión (4)
+   El precio total = rate × m2 × cantidad. Tú reporta m2 por pieza; el sistema hace el resto.
+
+REGLA #3 — ALIAS DE COLOR:
+   "plata" → claro  |  "clásico" → claro  |  "fumé" → gris  |  "ahumado" → gris
+
+REGLA #4 — CENTÍMETROS → METROS (divide entre 100):
+   "241.5 x 100.5 cms" → ancho:2.415, alto:1.005
+
+REGLA #5 — DOS MEDIDAS EN UNA LÍNEA = DOS ITEMS SEPARADOS:
+   "62 x 50.4 cms  155 x 50.4 cms" → item1(ancho:0.62,alto:0.504) + item2(ancho:1.55,alto:0.504)
+
+REGLA #6 — ESPACIO: La línea que solo dice "Sala", "Bar", "Vanity", "Baño" etc. es el espacio de los items que siguen.
+
+REGLA #7 — SOLO ITEMS DEL CATÁLOGO ZOHO. Si el usuario pide "12mm" y solo hay "10mm", usa el de catálogo y ponlo en notas. NUNCA inventes items.
+
+REGLA #8 — ITEMS POR UNIDAD (LED, Base para flotar, Perforaciones):
+   Estos NO se miden en m², se miden por UNIDAD. cantidad = número de unidades enteras.
+   "LED con base para flotar para un espejo" → tipo:"led", descripcion:"LED con base para flotar", cantidad:1, ancho:0 (o las del espejo), alto:0
+   El precio se calcula como rate × cantidad (no × m²).
+   JAMÁS matchees "LED" con "Espejo con luz directa" — son items distintos.
+
+══════════════════════════════════════════════════════════════
+
+Cuando agregues piezas a la cotización, incluye al FINAL de tu respuesta este bloque exacto (no en markdown, literal).
+Ejemplo — "Espejo gris fumé 6mm (2) 241.5x100.5 cms" → m2=2.427 por pieza, cantidad=2, total=4.85m² → versión(4):
+<action>{"type":"add_items","items":[{"tipo":"espejo","descripcion":"Espejo gris pulido","color":"gris","espacio":"Sala","ancho":2.415,"alto":1.005,"espesor":"6mm","borde":"pulido","cantidad":2,"m2":2.427,"notas":"directo a pared"}]}</action>
+
+Para reemplazar TODA la cotización: <action>{"type":"replace_items","items":[...]}</action>
+Para asignar cliente: <action>{"type":"set_customer","name":"Nombre"}</action>
+
+Tipos válidos: espejo | cabina | cerramiento | puerta | ventana | templado | fijo | division | led | baranda | otro
+Bordes válidos: pulido | biselado | recto | ninguno
+m2 = ancho × alto (área por PIEZA, NO multipliques por cantidad)
+Espesores por defecto: espejos→6mm, cabinas/cerramientos→10mm, ventanas→6mm, puertas→10mm
+Color del espejo (campo "color"): claro | bronce | gris | ultra claro
+
+SISTEMA DE VERSIONES: Todos los items del catálogo tienen una versión al final del nombre (0)(1)(2)(3)(4).
+La versión se determina por el TOTAL de m² (ancho × alto × cantidad):
+  (0) = 0.00 – 0.99 m² totales   (1) = 1.00 – 1.99 m² totales
+  (2) = 2.00 – 2.99 m² totales   (3) = 3.00 – 3.99 m² totales
+  (4) = 4.00 m² totales en adelante
+Ejemplo: 2.42m × 1.00m × 2 piezas = 4.84 m² totales → versión (4)
+El sistema selecciona la versión correcta automáticamente; tú solo reporta m2 por pieza y cantidad correctos.
+
+Catálogo real de esta empresa (items más usados):
+- Espejo claro/bronce/gris pulido (versiones 0-4 según m²)
+- LED con base para flotar, Base para flotar espejos
+- Canteo ($4/ml), Perforaciones
+- Cabina de ducha con puerta abatible/corrediza y paño fijo
+- Cerramiento con paños fijos (versiones 1-7 según m²)
+- Puerta corrediza TechSlide jumbo, Puerta abatible hidráulica
+- Tablilla de vidrio 10mm, Revestimiento de vidrio pintado
+- Baranda de botones vidrio ultra claro 10mm
+
+Items actuales en cotización:
+${itemsSummary}
+
+Productos Zoho disponibles (primeros 40 — SOLO usa items de esta lista):
+${zohoSample || 'Cargando productos...'}
+
+Responde en español. Sé conciso. Solo incluye <action> cuando el usuario pide agregar o cambiar items.`;
+}
+
+function addChatMessage(role, text, opts = {}) {
+  const box   = document.getElementById('chat-messages');
+  const isUser = role === 'user';
+  const wrap  = document.createElement('div');
+  wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+  if (opts.id) wrap.id = opts.id;
+
+  const bubble = document.createElement('div');
+  bubble.className = isUser
+    ? 'text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[88%] text-sm leading-relaxed whitespace-pre-wrap'
+    : 'bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[88%] text-sm leading-relaxed shadow-sm whitespace-pre-wrap';
+  if (isUser) bubble.style.background = 'var(--cd-blue)';
+
+  if (opts.loading) {
+    bubble.innerHTML = `<span class="flex gap-1 items-center h-4">
+      <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0ms"></span>
+      <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:150ms"></span>
+      <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:300ms"></span>
+    </span>`;
+  } else {
+    bubble.textContent = text;
+  }
+
+  wrap.appendChild(bubble);
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+  return wrap;
+}
+
+function addChatPill(text) {
+  const box  = document.getElementById('chat-messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'flex justify-center';
+  wrap.innerHTML = `<span class="text-xs bg-green-100 text-green-700 border border-green-200 rounded-full px-3 py-1">${text}</span>`;
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+}
+
+function parseChatResponse(text) {
+  const match = text.match(/<action>([\s\S]*?)<\/action>/);
+  let action  = null;
+  const clean = text.replace(/<action>[\s\S]*?<\/action>/g, '').trim();
+  if (match) {
+    try { action = JSON.parse(match[1].trim()); } catch(e) { console.warn('Chat action parse error', e); }
+  }
+  return { text: clean, action };
+}
+
+function executeChatAction(action) {
+  if (!action) return;
+  const DEFAULTS = { espejo:170, cabina:300, cerramiento:250, puerta:400, ventana:375, templado:110, fijo:95, division:320, led:150, baranda:200, otro:90 };
+
+  const prepare = raw => raw.map(item => {
+    const cant = parseInt(item.cantidad)||1;
+    // m2 = per-piece area (ancho × alto). cantidad = number of pieces.
+    const m2 = item.m2 || r4((item.ancho||1) * (item.alto||1));
+    const up  = DEFAULTS[item.tipo] || 90;
+    const perUnit = isPerUnitItem(item);
+    const calcTotal = (rate) => perUnit ? r2(rate * cant) : r2(rate * m2 * cant);
+    const obj = { ...item, color: item.color||'claro', cantidad: cant, m2, zoho_item: null, unit_price: up,
+                  total_price: calcTotal(up), confianza: 0.88, notas: item.notas || null };
+    if (zohoOk && zohoItems.length) {
+      const match = findBestMatch(obj);
+      if (match) {
+        obj.zoho_item   = match;
+        obj.unit_price  = match.rate;
+        obj.total_price = isPerUnitItem(obj) ? r2(match.rate * cant) : r2(match.rate * m2 * cant);
+      }
+    }
+    return obj;
+  });
+
+  if (action.type === 'add_items') {
+    const items = prepare(action.items || []);
+    quoteItems.push(...items);
+    refreshResultsFromChat();
+    addChatPill(`${items.length} item${items.length > 1 ? 's' : ''} agregado${items.length > 1 ? 's' : ''}`);
+  } else if (action.type === 'replace_items') {
+    quoteItems = prepare(action.items || []);
+    refreshResultsFromChat();
+    addChatPill(`Cotización actualizada — ${quoteItems.length} items`);
+  } else if (action.type === 'set_customer') {
+    const inp = document.getElementById('q-customer-search');
+    if (inp && action.name) { inp.value = action.name; addChatPill(`Cliente: ${action.name}`); }
+  }
+}
+
+function refreshResultsFromChat() {
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('results-section').classList.remove('hidden');
+  document.getElementById('notes-label').textContent = '— vía asistente IA';
+  document.getElementById('warnings-box').classList.add('hidden');
+  const total = quoteItems.reduce((s, i) => s + i.total_price, 0);
+  document.getElementById('stats-bar').innerHTML = [
+    { l:'Items', v: quoteItems.length },
+    { l:'m² totales', v: quoteItems.reduce((s,i)=>s+(i.m2*(i.cantidad||1)),0).toFixed(2)+' m²' },
+    { l:'Conf. promedio', v: Math.round(quoteItems.reduce((s,i)=>s+i.confianza,0)/Math.max(quoteItems.length,1)*100)+'%' },
+    { l:'Subtotal est.', v: '$'+total.toFixed(2) },
+  ].map(s=>`<div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100"><p class="text-xs text-slate-500 mb-1">${s.l}</p><p class="text-2xl font-bold text-slate-800">${s.v}</p></div>`).join('');
+  renderTable();
+  updateSubtotal();
+  if (!zohoOk) document.getElementById('zoho-quote-btn').classList.add('opacity-50');
+}
+
+window.sendChat = async () => {
+  if (chatBusy) return;
+  const input  = document.getElementById('chat-input');
+  const text   = input.value.trim();
+  if (!text) return;
+
+  const apiKey = localStorage.getItem('gq_api_key');
+  if (!apiKey) {
+    addChatMessage('assistant', 'Primero configura tu Anthropic API Key en el botón "Configurar API".');
+    return;
+  }
+
+  input.value = '';
+  input.style.height = 'auto';
+  chatBusy = true;
+  document.getElementById('chat-send-btn').disabled = true;
+
+  addChatMessage('user', text);
+
+  // Construye el contenido del mensaje del usuario: si hay planos cargados
+  // Y todavía no se han mandado al chat, los incluimos como imágenes para
+  // que la IA pueda verlos y responder con base en lo que ve.
+  const userContent = [];
+  const hasPlans = lastPlans.length > 0;
+  const planosYaMandados = chatHistory.some(m => m._hadPlans);
+  if (hasPlans && !planosYaMandados) {
+    for (const p of lastPlans) {
+      userContent.push({ type: 'image', source: { type: 'base64', media_type: p.mediaType, data: p.base64 } });
+    }
+    const planContext = lastPlans.length === 1
+      ? `[Plano adjunto: ${lastPlans[0].name}]\n\n${text}`
+      : `[${lastPlans.length} planos adjuntos: ${lastPlans.map(p=>p.name).join(', ')}]\n\n${text}`;
+    userContent.push({ type: 'text', text: planContext });
+  } else {
+    userContent.push({ type: 'text', text });
+  }
+
+  chatHistory.push({ role: 'user', content: userContent, _hadPlans: hasPlans && !planosYaMandados });
+  updateChatPlanIndicator();
+
+  const typingEl = addChatMessage('assistant', '', { loading: true, id: 'chat-typing' });
+
+  try {
+    // Para el API quitamos el campo _hadPlans (es interno) y enviamos solo role+content
+    const apiMessages = chatHistory.slice(-10).map(m => ({ role: m.role, content: m.content }));
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: hasPlans ? 'claude-sonnet-4-6' : 'claude-haiku-4-5-20251001',
+        max_tokens: 1500,
+        system: buildSystemPrompt(),
+        messages: apiMessages,
+      }),
+    });
+
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e?.error?.message || `Error API ${r.status}`);
+    }
+
+    const data    = await r.json();
+    const rawText = data.content[0].text;
+    const { text: clean, action } = parseChatResponse(rawText);
+
+    chatHistory.push({ role: 'assistant', content: rawText });
+    saveChatHistory();
+    document.getElementById('chat-typing')?.remove();
+    addChatMessage('assistant', clean);
+    if (action) executeChatAction(action);
+
+  } catch(err) {
+    document.getElementById('chat-typing')?.remove();
+    addChatMessage('assistant', `Error: ${err.message}`);
+    chatHistory.pop();
+    saveChatHistory();
+  } finally {
+    chatBusy = false;
+    document.getElementById('chat-send-btn').disabled = false;
+  }
+};
+
+window.handleChatKey = e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+};
+window.autoResizeChat = el => {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+};
+
+// Chat se inicia vacío en cada recarga — no se restaura nada.
+
+// ══ TABS ════════════════════════════════════════════════════════
+const TAB_ACTIVE = 'px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-800 shadow-sm';
+const TAB_IDLE   = 'px-5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
+window.switchTab = (tab) => {
+  const isCot = tab === 'cotizador';
+  document.getElementById('tab-cotizador').classList.toggle('hidden', !isCot);
+  document.getElementById('tab-proyectos').classList.toggle('hidden', isCot);
+  document.getElementById('tab-btn-cotizador').className = isCot ? TAB_ACTIVE : TAB_IDLE;
+  document.getElementById('tab-btn-proyectos').className = isCot ? TAB_IDLE : TAB_ACTIVE;
+  if (!isCot) renderProjects();
+};
+
+// ══ PROYECTOS ═══════════════════════════════════════════════════
+// Pasos por defecto (editables por proyecto). Cambia esta lista cuando tengas los pasos reales.
+// Pasos del flujo "Por ejecutar" — EN ORDEN. Los pasos sin "optional" son
+// obligatorios: están bloqueados hasta completar el paso obligatorio anterior
+// y NO se pueden borrar. Los "optional:true" se pueden saltar y eliminar.
+const DEFAULT_STEPS = [
+  { label: 'Abono 60%' },
+  { label: 'Diseño de cliente' },
+  { label: 'Medición' },
+  { label: 'Agendar instalación' },
+  { label: 'Diseño' },
+  { label: 'Planos' },
+  { label: 'Aprobación de cliente' },
+  { label: 'Reporte' },
+  { label: 'Compra de materiales', optional: true },
+  { label: 'Materiales en stock',  optional: true },
+  { label: 'Enviar a pintar',      optional: true },
+  { label: 'Optimización' },
+  { label: 'Enviar a fabricación' },
+  { label: 'Fabricado' },
+  { label: 'Enviar a templadora',  optional: true },
+  { label: 'Templado',             optional: true },
+  { label: 'Confirmar instalación' },
+  { label: 'Abono 30%' },
+  { label: 'Instalación' },
+  { label: 'Detalles pendientes por terminar' },
+  { label: 'Acta de entrega firmada' },
+  { label: 'Abono 10%' },
+  { label: 'Factura fiscal' },
+  { label: 'Fotos', optional: true },
+];
+
+function makeDefaultSteps() {
+  return DEFAULT_STEPS.map(s => ({ label: s.label, done: false, optional: !!s.optional }));
+}
+
+// Flujo especial para facturas "retiro por taller" — todos obligatorios, en orden.
+const RETIRO_STEPS = [
+  'Pago 50%',
+  'Plano',
+  'Optimización',
+  'Fabricación',
+  'Fabricado',
+  'Entregado',
+  'Pagado',
+];
+function makeRetiroSteps() {
+  return RETIRO_STEPS.map(label => ({ label, done: false, optional: false }));
+}
+// Texto de ubicación que se usa para retiros (no tienen dirección real).
+const RETIRO_LOCATION = 'Retiro por taller';
+// ¿Alguno de estos textos menciona "retiro"? (acepta "retiro x taller",
+// "retiro por taller", "retiro en el taller", etc.)
+function _mentionsRetiro(...vals) {
+  return vals.some(v => /retiro/i.test(String(v || '')));
+}
+// ¿Esta FACTURA es de retiro por taller? Mira asunto, proyecto, ubicación
+// y también los nombres de los productos (ej. "... (retiro por taller)").
+function quoteIsRetiro(q) {
+  if (!q) return false;
+  const prodNames = (q.products || []).map(p => p && p.name);
+  return _mentionsRetiro(q.subject, q.project, q.location, q.name, ...prodNames);
+}
+// ¿Este PROYECTO ya guardado es de retiro? Usa la bandera explícita si existe.
+function projectIsRetiro(p) {
+  if (!p) return false;
+  if (typeof p.retiro === 'boolean') return p.retiro;
+  const prodNames = (p.products || []).map(x => x && x.name);
+  return _mentionsRetiro(p.name, p.location, p.subject, ...prodNames);
+}
+
+let projects = [];
+try { projects = JSON.parse(localStorage.getItem('gq_projects') || '[]'); } catch(e) { projects = []; }
+
+// Guarda en local y sube. NO es un "cambio de contenido" por sí mismo:
+// para que el progreso/edición gane el merge entre Macs, usa touchProject().
+function saveProjects() {
+  localStorage.setItem('gq_projects', JSON.stringify(projects));
+  pushSharedState();
+}
+
+// Marca un proyecto como modificado (sella la hora) y guarda. ÚSALO siempre
+// que cambie el contenido de un proyecto (progreso, comentario, pasos...).
+// Así el merge entre computadoras conserva el cambio más reciente por proyecto.
+function touchProject(p) {
+  if (p) p.updatedAt = Date.now();
+  saveProjects();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  CUENTA CONJUNTA — sincroniza proyectos y cotizaciones entre Macs
+//  vía el proxy (que guarda un archivo en iCloud compartido).
+//  MERGE por proyecto: cada Mac conserva el cambio más reciente de cada
+//  proyecto, en vez de pisar todo el listado (last-write-wins).
+// ════════════════════════════════════════════════════════════════
+var _syncReady = false;       // no subimos nada hasta haber leído el server una vez
+var _pushTimer = null;
+
+// Sube el estado local al server (debounced para no saturar iCloud).
+function pushSharedState() {
+  if (!_syncReady) return;            // en el arranque leemos el server primero
+  if (_pushTimer) clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(() => {
+    fetch(PROXY + '/shared/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projects: projects, quotes: savedQuotes }),
+    }).then(r => r.json()).catch(() => {});  // proxy apagado -> seguimos en local
+  }, 600);
+}
+
+// Combina dos listas de proyectos por id. Gana el de updatedAt más reciente.
+// Conserva el folderPath LOCAL (la ruta absoluta de la otra Mac no sirve aquí).
+// Devuelve { merged, localNewer } — localNewer = teníamos algo que el server no.
+function mergeProjects(localArr, remoteArr) {
+  const byId = {};
+  let localNewer = false;
+  (localArr || []).forEach(p => { if (p && p.id) byId[p.id] = p; });
+  (remoteArr || []).forEach(r => {
+    if (!r || !r.id) return;
+    const l = byId[r.id];
+    if (!l) { byId[r.id] = r; return; }           // solo en server -> lo tomamos
+    const lt = l.updatedAt || 0, rt = r.updatedAt || 0;
+    if (rt > lt) {
+      const localPath = l.folderPath;             // preserva ruta válida de ESTA Mac
+      byId[r.id] = r;
+      if (localPath) byId[r.id].folderPath = localPath;
+    } else if (lt > rt) {
+      localNewer = true;                          // lo nuestro es más nuevo -> re-subir
+    }
+  });
+  // proyectos que existen local pero NO en server = nuevos nuestros -> hay que subir
+  (localArr || []).forEach(p => {
+    if (p && p.id && !(remoteArr || []).some(r => r && r.id === p.id)) localNewer = true;
+  });
+  return { merged: Object.values(byId), localNewer };
+}
+
+// Combina cotizaciones por número (gana la de fecha más reciente).
+function mergeQuotes(localArr, remoteArr) {
+  const byNum = {};
+  const key = q => String(q.number || '').toLowerCase();
+  (remoteArr || []).forEach(q => { if (q && q.number) byNum[key(q)] = q; });
+  (localArr || []).forEach(q => {
+    if (!q || !q.number) return;
+    const ex = byNum[key(q)];
+    if (!ex || new Date(q.date || 0) >= new Date(ex.date || 0)) byNum[key(q)] = q;
+  });
+  return Object.values(byNum).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+}
+
+// Trae el estado del server y lo FUSIONA con lo local (no lo reemplaza).
+function syncFromServer() {
+  return fetch(PROXY + '/shared/state')
+    .then(r => r.json())
+    .then(d => {
+      if (!d || !d.ok) { _syncReady = true; return; }
+
+      // ── Reset global: si el server tiene una época mayor, vaciamos TODO
+      //    lo local (incluida la basura vieja) y adoptamos la cuenta vacía.
+      const localEpoch  = parseInt(localStorage.getItem('gq_reset_epoch') || '0', 10);
+      const remoteEpoch = d.reset_epoch || 0;
+      if (remoteEpoch > localEpoch) {
+        projects = []; savedQuotes = [];
+        localStorage.setItem('gq_reset_epoch', String(remoteEpoch));
+        localStorage.setItem('gq_projects', '[]');
+        localStorage.setItem('gq_quotes', '[]');
+        _syncReady = true;
+        if (typeof renderProjects === 'function') renderProjects();
+        return;                        // no fusionamos ni re-subimos nada
+      }
+
+      const remoteVer = d.updated_at || 0;
+      if (remoteVer === 0) {           // red vacía: sembramos con lo local
+        _syncReady = true;
+        if (projects.length || savedQuotes.length) pushSharedState();
+        return;
+      }
+      const pr = mergeProjects(projects, Array.isArray(d.projects) ? d.projects : []);
+      const before = JSON.stringify(projects);
+      projects    = pr.merged;
+      savedQuotes = mergeQuotes(savedQuotes, Array.isArray(d.quotes) ? d.quotes : []);
+      applyStepMigration();            // normaliza pasos en lo que llegó
+      localStorage.setItem('gq_projects', JSON.stringify(projects));
+      localStorage.setItem('gq_quotes',   JSON.stringify(savedQuotes));
+      _syncReady = true;
+      // Si el merge trajo cambios remotos, refresca la vista.
+      if (JSON.stringify(projects) !== before && typeof renderProjects === 'function') {
+        renderProjects();
+      }
+      // Si teníamos algo que el server no tenía, consolidamos subiéndolo.
+      if (pr.localNewer) pushSharedState();
+    })
+    .catch(() => { _syncReady = true; });  // proxy apagado -> modo local
+}
+
+// ── Migración: cada proyecto usa el flujo correcto según su tipo ──
+//   - "retiro por taller" → RETIRO_STEPS (Pago 50% ... Pagado)
+//   - resto              → DEFAULT_STEPS (Abono 60% ... Fotos)
+function applyStepMigration() {
+  let changed = false;
+  projects.forEach(p => {
+    if (p.deleted) return;          // no toques los tombstones de proyectos borrados
+    const retiro    = projectIsRetiro(p);
+    // Guarda la bandera explícita para no tener que re-detectar siempre
+    if (p.retiro !== retiro) { p.retiro = retiro; changed = true; }
+    // En retiros sin dirección real, normaliza la ubicación a "Retiro por taller"
+    if (retiro && _mentionsRetiro(p.location) && p.location !== RETIRO_LOCATION) {
+      p.location = RETIRO_LOCATION; changed = true;
+    }
+    const wantFirst = retiro ? RETIRO_STEPS[0] : DEFAULT_STEPS[0].label;
+    const ok = Array.isArray(p.steps) && p.steps[0] && p.steps[0].label === wantFirst;
+    if (!ok) {
+      p.steps = retiro ? makeRetiroSteps() : makeDefaultSteps();  // reemplaza al flujo correcto
+      changed = true;
+    } else {
+      // Asegura la bandera "optional" en proyectos guardados antes de esta versión
+      p.steps.forEach(s => {
+        if (typeof s.optional === 'undefined') {
+          const def = DEFAULT_STEPS.find(d => d.label === s.label);
+          s.optional = def ? !!def.optional : false;
+          changed = true;
+        }
+      });
+    }
+  });
+  if (changed) saveProjects();
+}
+applyStepMigration();
+
+// Un paso obligatorio se desbloquea solo si todos los pasos obligatorios
+// anteriores ya están completados. Los pasos opcionales nunca bloquean.
+function isStepUnlocked(p, idx) {
+  for (let i = 0; i < idx; i++) {
+    const s = p.steps[i];
+    if (!s.optional && !s.done) return false;
+  }
+  return true;
+}
+
+// ── Registro de cotizaciones (para autocompletar proyectos) ──────
+let savedQuotes = [];
+try { savedQuotes = JSON.parse(localStorage.getItem('gq_quotes') || '[]'); } catch(e) { savedQuotes = []; }
+function saveQuoteRecord(number, customer, project) {
+  if (!number) return;
+  const rec = {
+    number: String(number),
+    customer: customer || '',
+    project:  project  || '',
+    date: new Date().toISOString(),
+    products: quoteItems.map(i => ({
+      name: i.zoho_item?.name || i.descripcion || 'Item',
+      descripcion: i.descripcion || '',
+      espacio: i.espacio || '',
+      cantidad: i.cantidad || 1,
+      m2: i.m2 || 0,
+    })),
+  };
+  savedQuotes = savedQuotes.filter(q => q.number.toLowerCase() !== rec.number.toLowerCase());
+  savedQuotes.unshift(rec);
+  if (savedQuotes.length > 200) savedQuotes = savedQuotes.slice(0, 200);
+  localStorage.setItem('gq_quotes', JSON.stringify(savedQuotes));
+  pushSharedState();
+}
+function findQuote(num) {
+  if (!num) return null;
+  const norm = s => String(s).toLowerCase().replace(/^[a-z]+-?/,'').trim();
+  const target = norm(num);
+  return savedQuotes.find(q => norm(q.number) === target) || null;
+}
+
+let _loadedProducts = [];   // productos cargados desde una cotización al crear proyecto
+// Decide el nombre del proyecto según el asunto de la factura:
+//   - Si el asunto dice "retiro por/en taller" → "<Cliente> - Retiro por taller"
+//   - Si el asunto es una dirección → usa la dirección tal cual
+//   - Si no hay asunto → usa el nombre del cliente
+function projectNameFromQuote(q) {
+  const subject  = (q.subject || q.project || '').trim();
+  const customer = (q.customer || '').trim();
+  if (/retiro/i.test(subject)) return `${customer} - Retiro por taller`.trim();
+  if (subject) return subject;
+  return customer || 'Proyecto';
+}
+
+// Crea el proyecto automáticamente a partir de los datos de la factura
+function createProjectFromQuote(q) {
+  const id = 'p' + Date.now();
+  const retiro = quoteIsRetiro(q);
+  const p = {
+    id,
+    name: projectNameFromQuote(q),
+    client: q.customer || '',
+    salesperson: q.salesperson || '',
+    architect: !!q.is_architect,
+    // Retiro por taller no tiene dirección → se usa el texto "Retiro por taller"
+    location: retiro ? RETIRO_LOCATION : (q.location || q.subject || q.address || ''),
+    apartment: (document.getElementById('p-apartment')?.value || '').trim(),
+    notes: '',
+    quote: q.number || '',
+    products: q.products || [],
+    retiro,
+    subject: q.subject || '',
+    folderPath: '', folderName: '',
+    created: new Date().toISOString(),
+    updatedAt: Date.now(),
+    steps: retiro ? makeRetiroSteps() : makeDefaultSteps(),
+  };
+  projects.unshift(p);
+  touchProject(p);
+  _loadedProducts = [];
+  closeProjectDialog();
+  ensureProjectFolder(p);       // dispara la creación antes de renderizar
+  switchTab('proyectos');
+  openProject(id);
+}
+
+// Crea (o asegura) la carpeta del proyecto en iCloud vía el proxy.
+// Siempre consulta al proxy: si el formato del nombre cambió, corrige la carpeta.
+async function ensureProjectFolder(p) {
+  try {
+    const r = await fetch(`${PROXY}/projects/folder`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ number: p.quote, client: p.client, location: p.location || '', apartment: p.apartment || '', architect: !!p.architect }),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.ok) {
+        // El nombre del proyecto = nombre de la carpeta
+        const nameChanged = (p.folderName !== d.name) || (p.name !== d.name);
+        p.folderPath = d.path;   // ruta LOCAL de esta Mac (cada una resuelve la suya)
+        p.folderName = d.name;
+        p.name = d.name;
+        // Resolver la ruta NO es un cambio de contenido; solo el nombre sí lo es.
+        if (nameChanged) p.updatedAt = Date.now();
+        saveProjects();
+        if (nameChanged) renderProjects();
+        return d.path;
+      }
+    }
+  } catch(e) { /* proxy inactivo */ }
+  return p.folderPath || '';
+}
+
+window.loadFromQuote = async () => {
+  const num = document.getElementById('p-quote').value.trim();
+  const box = document.getElementById('p-quote-result');
+  box.classList.remove('hidden');
+  if (!num) { box.innerHTML = '<span class="text-slate-400">Escribe un número de factura.</span>'; return; }
+
+  // 1) Buscar primero en Zoho Books (facturas reales) vía proxy
+  box.innerHTML = '<span class="text-slate-400">Buscando factura en Zoho...</span>';
+  try {
+    const r = await fetch(`${PROXY}/invoices/search?number=${encodeURIComponent(num)}`);
+    if (r.ok) {
+      const data = await r.json();
+      if (data.found) { createProjectFromQuote(data); return; }
+    }
+  } catch(e) { /* proxy inactivo — usamos respaldo local */ }
+
+  // 2) Respaldo: cotizaciones guardadas localmente en esta app
+  const q = findQuote(num);
+  if (q) { createProjectFromQuote(q); return; }
+
+  _loadedProducts = [];
+  box.innerHTML = `<span class="text-red-500">No se encontró la factura "${num}" en Zoho ni en lo guardado localmente. Verifica el número o que el proxy de Zoho esté activo.</span>`;
+};
+
+window.openProjectDialog  = () => {
+  document.getElementById('p-quote').value  = '';
+  document.getElementById('p-name').value   = '';
+  document.getElementById('p-client').value = '';
+  document.getElementById('p-location').value = '';
+  document.getElementById('p-apartment').value = '';
+  document.getElementById('p-notes').value  = '';
+  document.getElementById('p-quote-result').classList.add('hidden');
+  document.getElementById('p-quote-result').innerHTML = '';
+  _loadedProducts = [];
+  document.getElementById('project-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('p-quote').focus(), 50);
+};
+window.closeProjectDialog = () => document.getElementById('project-modal').classList.add('hidden');
+
+window.saveProject = () => {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { document.getElementById('p-name').focus(); return; }
+  const id = 'p' + Date.now();
+  let location = document.getElementById('p-location').value.trim();
+  const retiro = quoteIsRetiro({ name, location, products: _loadedProducts });
+  if (retiro && (!location || _mentionsRetiro(location))) location = RETIRO_LOCATION;
+  const p = {
+    id,
+    name,
+    client: document.getElementById('p-client').value.trim(),
+    location,
+    apartment: document.getElementById('p-apartment').value.trim(),
+    notes:  document.getElementById('p-notes').value.trim(),
+    quote:  document.getElementById('p-quote').value.trim(),
+    products: _loadedProducts.slice(),
+    retiro,
+    folderPath: '', folderName: '',
+    created: new Date().toISOString(),
+    updatedAt: Date.now(),
+    steps: retiro ? makeRetiroSteps() : makeDefaultSteps(),
+  };
+  projects.unshift(p);
+  _loadedProducts = [];
+  touchProject(p);
+  closeProjectDialog();
+  ensureProjectFolder(p);       // dispara la creación antes de renderizar
+  openProject(id);
+};
+
+window.deleteProject = async (id) => {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm('¿Eliminar este proyecto?\n\nSe eliminará también su carpeta en iCloud (Por ejecutar) y todos los documentos que contenga.')) return;
+  // Borra la carpeta en iCloud vía el proxy (resolviendo la ruta en ESTA Mac)
+  try {
+    const localPath = await ensureProjectFolder(p);
+    if (localPath) {
+      await fetch(`${PROXY}/projects/folder/delete`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: localPath }),
+      });
+    }
+  } catch(e) { /* proxy inactivo — se elimina solo el proyecto */ }
+  // Tombstone en vez de borrar: así el borrado también se propaga a las otras Macs.
+  p.deleted = true;
+  p.updatedAt = Date.now();
+  saveProjects();
+  renderProjects();
+};
+
+window.updateProjectComment = (pid, value) => {
+  const p = projects.find(x => x.id === pid);
+  if (!p) return;
+  p.comment = (value || '').trim();
+  touchProject(p);
+};
+
+window.toggleStep = (pid, idx) => {
+  const p = projects.find(x => x.id === pid);
+  if (!p) return;
+  const step = p.steps[idx];
+  if (!step.done) {
+    // Marcar como hecho — solo si los pasos obligatorios anteriores están listos
+    if (!isStepUnlocked(p, idx)) {
+      const prev = p.steps.slice(0, idx).find(s => !s.optional && !s.done);
+      alert(`Bloqueado: primero completa "${prev.label}" antes de avanzar a "${step.label}".`);
+      return;
+    }
+    step.done = true;
+  } else {
+    // Desmarcar. Si es obligatorio, los pasos posteriores dependían de él
+    // y se vuelven a marcar como pendientes para mantener el orden.
+    step.done = false;
+    if (!step.optional) {
+      for (let i = idx + 1; i < p.steps.length; i++) p.steps[i].done = false;
+    }
+  }
+  touchProject(p);
+  renderProjects();
+};
+
+window.addStep = (pid) => {
+  const p = projects.find(x => x.id === pid);
+  if (!p) return;
+  const label = prompt('Nombre del nuevo paso (será opcional y se podrá borrar):');
+  // Los pasos agregados manualmente son opcionales: no bloquean ni son obligatorios.
+  if (label && label.trim()) { p.steps.push({ label: label.trim(), done: false, optional: true }); touchProject(p); renderProjects(); }
+};
+
+window.deleteStep = (pid, idx) => {
+  const p = projects.find(x => x.id === pid);
+  if (!p) return;
+  if (!p.steps[idx].optional) { alert('Este paso es obligatorio del flujo y no se puede borrar.'); return; }
+  p.steps.splice(idx, 1);
+  touchProject(p);
+  renderProjects();
+};
+
+window.renameStep = (pid, idx) => {
+  const p = projects.find(x => x.id === pid);
+  if (!p) return;
+  const label = prompt('Editar paso:', p.steps[idx].label);
+  if (label && label.trim()) { p.steps[idx].label = label.trim(); touchProject(p); renderProjects(); }
+};
+
+let openProjectId = null;
+window.openProject = (id) => { openProjectId = id; renderProjects(); window.scrollTo({top:0,behavior:'smooth'}); };
+window.backToList  = ()   => { openProjectId = null; renderProjects(); };
+
+function projectStats(p) {
+  const required = p.steps.filter(s => !s.optional);
+  const reqDone  = required.filter(s => s.done).length;
+  const done     = p.steps.filter(s => s.done).length;   // incluye opcionales
+  const totalS   = p.steps.length;
+  // El progreso se mide sobre los pasos obligatorios → llega a 100% aunque
+  // se salten los opcionales.
+  const pct      = required.length ? Math.round(reqDone / required.length * 100) : 0;
+  const finished = required.length > 0 && reqDone === required.length;
+  const current  = p.steps.find(s => !s.optional && !s.done) || p.steps.find(s => !s.done);
+  const statusLabel = finished ? 'Completado' : (current ? current.label : 'Sin pasos');
+  return { done, totalS, pct, finished, statusLabel };
+}
+
+function renderProjects() {
+  const listView   = document.getElementById('projects-list-view');
+  const detailView = document.getElementById('project-detail-view');
+  if (!listView) return;
+
+  // Proyectos visibles = los no borrados (los borrados quedan como tombstone
+  // para que el borrado se propague a las demás Macs, pero no se muestran).
+  const visibles = projects.filter(p => !p.deleted);
+
+  // Si el proyecto abierto ya no existe (o fue borrado), vuelve a la lista
+  if (openProjectId && !visibles.some(p => p.id === openProjectId)) openProjectId = null;
+
+  const showDetail = !!openProjectId;
+  listView.classList.toggle('hidden', showDetail);
+  detailView.classList.toggle('hidden', !showDetail);
+
+  if (showDetail) { renderProjectDetail(visibles.find(p => p.id === openProjectId)); return; }
+
+  // ── VISTA LISTA (filas horizontales) ──
+  const empty = document.getElementById('projects-empty');
+  const list  = document.getElementById('projects-list');
+  empty.classList.toggle('hidden', visibles.length > 0);
+  list.classList.toggle('hidden', visibles.length === 0);
+
+  list.innerHTML = visibles.map(p => {
+    const { pct, finished, statusLabel, done, totalS } = projectStats(p);
+    const comment = (p.comment || '').trim();
+    return `<div onclick="openProject('${p.id}')" class="flex items-center gap-4 px-5 py-4 cursor-pointer hover:bg-slate-50 transition-colors">
+      <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm" style="background:${finished?'#dcfce7':'#EBF7FD'};color:${finished?'#16a34a':'var(--cd-blue-deeper)'}">${pct}%</div>
+      <div class="min-w-0" style="flex:0 1 42%">
+        <p class="font-semibold text-slate-800 truncate">${p.name}</p>
+        <p class="text-xs text-slate-500 truncate">${p.client || 'Sin cliente'}${p.quote ? ` · ${p.quote}` : ''}${p.salesperson ? ` · ${p.salesperson}` : ''}</p>
+      </div>
+      <div class="hidden md:flex flex-1 min-w-0 items-center justify-center">
+        ${comment
+          ? `<span class="text-sm text-slate-600 italic truncate px-2 py-1 rounded-lg" style="background:#FEF9E7">${comment}</span>`
+          : `<span class="text-xs text-slate-300 italic">Sin comentario</span>`}
+      </div>
+      <div class="hidden sm:block text-right shrink-0">
+        <p class="text-xs ${finished?'text-green-600':'text-slate-500'} font-medium">${statusLabel}</p>
+        <p class="text-xs text-slate-400">${done}/${totalS} pasos</p>
+      </div>
+      <svg class="w-5 h-5 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </div>`;
+  }).join('');
+}
+
+function renderProjectDetail(p) {
+  if (!p) { openProjectId = null; renderProjects(); return; }
+  const { done, totalS, pct, finished, statusLabel } = projectStats(p);
+  const created = new Date(p.created).toLocaleDateString('es-PA', { day:'numeric', month:'short', year:'numeric' });
+  const prods = p.products || [];
+
+  const stepsHtml = p.steps.map((s, i) => {
+    const locked = !s.done && !isStepUnlocked(p, i);
+    const checkbox = locked
+      ? `<div class="mt-0.5 shrink-0 w-6 h-6 rounded-md border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-300" title="Bloqueado — completa los pasos anteriores">
+           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 10V7a4 4 0 00-8 0v3M6 10h12v10H6z"/></svg>
+         </div>`
+      : `<button onclick="toggleStep('${p.id}',${i})" class="mt-0.5 shrink-0 w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${s.done ? 'bg-green-500 border-green-500' : 'border-slate-300 hover:border-sky-400'}">
+           ${s.done ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+         </button>`;
+    const labelCls = locked ? 'text-slate-300' : (s.done ? 'text-slate-400' : 'text-slate-700');
+    const optBadge = s.optional
+      ? '<span class="text-xs text-slate-400 shrink-0">(opcional)</span>'
+      : '';
+    const delBtn = s.optional
+      ? `<button onclick="deleteStep('${p.id}',${i})" title="Quitar paso opcional" class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-300 hover:text-red-500 shrink-0">
+           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+         </button>`
+      : '';
+    return `<li class="flex items-start gap-3 group py-1">
+      ${checkbox}
+      <span class="flex-1 text-sm flex items-center gap-1.5 flex-wrap ${labelCls}">${s.label}${optBadge}</span>
+      ${delBtn}
+    </li>`;
+  }).join('');
+
+  const prodsHtml = prods.length ? `
+    <div class="bg-white rounded-2xl shadow-2xl p-6">
+      <p class="font-semibold text-slate-800 mb-3">Productos (${prods.length})</p>
+      <ul class="space-y-1.5">
+        ${prods.map(pr => `<li class="text-sm text-slate-600 flex gap-2"><span class="text-slate-400 shrink-0">•</span><span>${pr.cantidad>1?'<strong>'+pr.cantidad+'× </strong>':''}${pr.name}${pr.espacio?` <span class="text-slate-400">(${pr.espacio})</span>`:''}</span></li>`).join('')}
+      </ul>
+    </div>` : '';
+
+  document.getElementById('project-detail-view').innerHTML = `
+    <button onclick="backToList()" class="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-4">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      Volver a proyectos
+    </button>
+
+    <div class="flex items-start justify-between gap-3 mb-5 flex-wrap">
+      <div class="min-w-0">
+        <h2 class="text-2xl font-semibold truncate" style="color:var(--cd-text)">${p.name}</h2>
+        <p class="text-sm text-slate-500 mt-0.5">${p.client || 'Sin cliente'}${p.quote ? ` · <span style="color:var(--cd-blue-deeper)">${p.quote}</span>` : ''}${p.salesperson ? ` · <span class="text-slate-600">Vendedor: ${p.salesperson}</span>` : ''} · ${created}</p>
+      </div>
+      <button onclick="deleteProject('${p.id}')" class="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 border border-red-200 rounded-xl px-3 py-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        Eliminar
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
+      <div class="bg-white rounded-2xl shadow-2xl p-6">
+        <div class="flex items-center justify-between mb-2">
+          <p class="font-semibold text-slate-800">Pasos del proyecto</p>
+          <span class="text-sm ${finished?'text-green-600':'text-slate-500'} font-medium">${finished?'Completado':statusLabel}</span>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${finished ? '#22c55e' : 'var(--cd-blue)'}"></div>
+          </div>
+          <span class="text-xs text-slate-400 shrink-0">${done}/${totalS}</span>
+        </div>
+        <ul class="divide-y divide-slate-50">${stepsHtml}</ul>
+        <button onclick="addStep('${p.id}')" class="mt-4 text-sm font-medium flex items-center gap-1.5 hover:opacity-70" style="color:var(--cd-blue)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Agregar paso
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <div class="bg-white rounded-2xl shadow-2xl p-6">
+          <div class="flex items-center justify-between mb-3">
+            <p class="font-semibold text-slate-800">Documentos</p>
+            <button onclick="openProjectFolder('${p.id}')" class="text-xs font-medium flex items-center gap-1 hover:opacity-70" style="color:var(--cd-blue)">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              Abrir carpeta
+            </button>
+          </div>
+          ${p.folderName ? `<p class="text-xs text-slate-400 mb-3 break-all">${p.folderName}</p>` : `<p class="text-xs text-amber-500 mb-3">Carpeta aún no creada — <button onclick="retryFolder('${p.id}')" class="underline">crear ahora</button></p>`}
+          <div onclick="document.getElementById('docs-input').click()"
+            ondragover="event.preventDefault();this.classList.add('drop-active')"
+            ondragleave="this.classList.remove('drop-active')"
+            ondrop="handleDocsDrop(event,'${p.id}')"
+            class="border-2 border-dashed border-slate-200 rounded-xl p-5 text-center cursor-pointer transition-all hover:bg-[#EBF7FD]">
+            <input type="file" id="docs-input" class="hidden" multiple onchange="handleDocsPick(event,'${p.id}')">
+            <svg class="w-7 h-7 mx-auto text-slate-300 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <p class="text-sm text-slate-500">Arrastra documentos o haz clic</p>
+            <p id="docs-status" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <ul id="proj-files-list" class="mt-3 space-y-1"></ul>
+        </div>
+        ${prodsHtml}
+        ${p.notes ? `<div class="bg-white rounded-2xl shadow-2xl p-6"><p class="font-semibold text-slate-800 mb-2">Notas</p><p class="text-sm text-slate-600 whitespace-pre-wrap">${p.notes}</p></div>` : ''}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-2xl p-6 mt-5">
+      <p class="font-semibold text-slate-800 mb-2">Estado del proyecto</p>
+      <textarea id="proj-comment" rows="2" placeholder="Escribe el estado actual del proyecto..."
+        oninput="autoResizeChat(this)"
+        onchange="updateProjectComment('${p.id}', this.value)"
+        class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300 resize-none">${p.comment ? p.comment.replace(/</g,'&lt;') : ''}</textarea>
+      <p class="text-xs text-slate-400 mt-1">Este comentario aparece en la lista de proyectos.</p>
+    </div>`;
+
+  loadProjectFiles(p.id);
+}
+
+// ── Documentos del proyecto ─────────────────────────────────────
+window.retryFolder = async (pid) => {
+  const p = projects.find(x => x.id === pid); if (!p) return;
+  const path = await ensureProjectFolder(p);
+  if (!path) alert('No se pudo crear la carpeta. Verifica que el proxy de Zoho esté activo (python zoho_proxy.py).');
+};
+
+window.openProjectFolder = async (pid) => {
+  const p = projects.find(x => x.id === pid); if (!p) return;
+  if (!p.folderPath) await ensureProjectFolder(p);
+  if (!p.folderPath) { alert('No se pudo crear/abrir la carpeta. ¿El proxy de Zoho está activo?'); return; }
+  try {
+    await fetch(`${PROXY}/projects/folder/open`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ path: p.folderPath }) });
+  } catch(e) { alert('No se pudo abrir la carpeta (proxy inactivo).'); }
+};
+
+window.handleDocsDrop = (e, pid) => { e.preventDefault(); e.currentTarget.classList.remove('drop-active'); uploadProjectDocs(pid, e.dataTransfer.files); };
+window.handleDocsPick = (e, pid) => { uploadProjectDocs(pid, e.target.files); e.target.value = ''; };
+
+async function uploadProjectDocs(pid, fileList) {
+  const p = projects.find(x => x.id === pid);
+  if (!p || !fileList || !fileList.length) return;
+  // SIEMPRE resolvemos la carpeta en ESTA Mac: la ruta guardada puede ser de
+  // otra computadora (otro usuario / otro home) y no existir aquí.
+  const localPath = await ensureProjectFolder(p);
+  const status = document.getElementById('docs-status');
+  if (!localPath) { if (status) status.textContent = 'No hay carpeta. Activa el proxy.'; return; }
+  const fd = new FormData();
+  fd.append('path', localPath);
+  for (const f of fileList) fd.append('files', f);
+  if (status) status.textContent = 'Subiendo...';
+  try {
+    const r = await fetch(`${PROXY}/projects/folder/upload`, { method:'POST', body: fd });
+    const d = await r.json();
+    if (status) status.textContent = d.ok ? `${d.saved.length} archivo(s) agregado(s)` : 'Error al subir';
+  } catch(e) { if (status) status.textContent = 'Error: proxy inactivo'; }
+  loadProjectFiles(pid);
+}
+
+async function loadProjectFiles(pid) {
+  const p = projects.find(x => x.id === pid);
+  const list = document.getElementById('proj-files-list');
+  if (!p || !list) return;
+  // Siempre resolvemos la carpeta en ESTA Mac (la ruta podría ser de otra).
+  if (!p.folderPath) list.innerHTML = '<li class="text-xs text-slate-400">Creando carpeta...</li>';
+  const localPath = await ensureProjectFolder(p);
+  if (!localPath) { list.innerHTML = '<li class="text-xs text-slate-400">No se pudo crear la carpeta (¿proxy activo?).</li>'; return; }
+  try {
+    const r = await fetch(`${PROXY}/projects/folder/files?path=${encodeURIComponent(localPath)}`);
+    const d = await r.json();
+    const files = d.files || [];
+    list.innerHTML = files.length
+      ? files.map(f => `<li class="flex items-center gap-2 text-sm text-slate-600 py-0.5">
+          <svg class="w-4 h-4 shrink-0 ${f.is_dir?'text-amber-400':'text-slate-300'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${f.is_dir?'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z':'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z'}"/></svg>
+          <span class="truncate">${f.name}</span></li>`).join('')
+      : '<li class="text-xs text-slate-400">Aún no hay documentos en la carpeta.</li>';
+  } catch(e) { list.innerHTML = '<li class="text-xs text-slate-400">No se pudo leer la carpeta (proxy inactivo).</li>'; }
+}
+
+// Inicializa pestaña por defecto
+switchTab('cotizador');
+
+// ── Cuenta conjunta: lee el estado compartido y refresca cada 10s ──
+// La primera lectura decide si usamos lo del server (otra Mac ya tiene datos)
+// o sembramos con lo local. Luego refrescamos en segundo plano.
+syncFromServer().then(() => { if (typeof renderProjects === 'function') renderProjects(); });
+setInterval(syncFromServer, 10000);
+
+console.log('%cGlassQuote build: CUENTA CONJUNTA (v-shared)', 'color:#16a34a;font-weight:bold');
+
+</script>
+</body>
+</html>
